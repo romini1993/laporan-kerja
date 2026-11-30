@@ -54,6 +54,7 @@ function doPost(e) {
 
     if (action === 'getProjects') return jsonResponse_(getProjects_());
     if (action === 'saveReport') return jsonResponse_(saveReport_(body.payload || body));
+    if (action === 'getProjectItems') return jsonResponse_(getProjectItems_(body.projectId || (body.payload && body.payload.projectId)));
     if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId), body.payload || body));
     if (action === 'ping') return jsonResponse_({ ok: true, message: 'pong' });
 
@@ -264,6 +265,43 @@ function saveReport_(payload) {
   }
 }
 
+// ───────────────────────── Cek ulang isi project ─────────────────────────
+function getProjectItems_(projectId) {
+  try {
+    projectId = String(projectId || '').trim();
+    if (!projectId || projectId === '__NEW__') return { ok: false, error: 'Pilih project dulu.' };
+
+    var sheets = getSheets_();
+    if (cariProjectRow_(sheets.project, projectId) < 0) return { ok: false, error: 'Project tidak ditemukan.' };
+
+    var last = sheets.item.getLastRow();
+    var rows = [];
+    if (last >= 2) {
+      var vals = sheets.item.getRange(2, 1, last - 1, ITEM_HEADERS.length).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        if (String(vals[i][1] || '').trim() === projectId) rows.push(vals[i]);
+      }
+    }
+    rows.sort(function(a, b) { return (Number(a[5]) || 0) - (Number(b[5]) || 0); });
+
+    var items = [];
+    for (var j = 0; j < rows.length; j++) {
+      var fileId = String(rows[j][11] || '').trim();
+      items.push({
+        no: Number(rows[j][5]) || (j + 1),
+        judul: String(rows[j][6] || '').trim(),
+        posisi: String(rows[j][7] || '').trim(),
+        deskripsi: String(rows[j][8] || '').trim(),
+        date: dateCellToString_(rows[j][9]),
+        fotoUrl: fileId ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(fileId) + '&sz=w400' : ''
+      });
+    }
+    return { ok: true, projectId: projectId, total: items.length, items: items };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
 // ───────────────────────── PDF akhir project ─────────────────────────
 function generateProjectPdf_(projectId, payload) {
   var lock = LockService.getScriptLock();
@@ -366,6 +404,7 @@ function buildProjectPdfHtml_(report) {
       '<div class="cover-project">' + escapeHtml_(report.namaProject) + '</div>' +
       '<div class="cover-meta">' +
         '<div>' + escapeHtml_(report.customer) + '</div>' +
+        (report.alamat ? '<div>' + escapeHtml_(report.alamat) + '</div>' : '') +
         '<div>' + escapeHtml_(periode) + '</div>' +
       '</div>' +
     '</section>';
@@ -385,10 +424,10 @@ function buildProjectPdfHtml_(report) {
           '</div>' +
           '<div class="card-fields">' +
             '<table>' +
-              '<tr><td class="flabel">JUDUL</td><td>: ' + escapeHtml_(it.judul).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">POSISI</td><td>: ' + escapeHtml_(it.posisi).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">DESKRIPSI</td><td>: ' + escapeHtml_(it.deskripsi).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">DATE</td><td>: ' + escapeHtml_(it.date) + '</td></tr>' +
+              '<tr><td class="flabel">JUDUL</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.judul).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">POSISI</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.posisi).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">DESKRIPSI</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.deskripsi).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">DATE</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.date) + '</td></tr>' +
             '</table>' +
           '</div>' +
         '</div>';
@@ -421,8 +460,8 @@ function buildProjectPdfHtml_(report) {
       '.cover-logo { position: absolute; top: 53mm; left: 50%; transform: translateX(-50%); width: 86mm; height: 86mm; object-fit: contain; }' +
       '.cover-title { position: absolute; top: 154mm; left: 0; right: 0; font-size: 24px; font-weight: 700; letter-spacing: 2px; }' +
       '.cover-project { position: absolute; top: 198mm; left: 12mm; right: 12mm; font-size: 22px; font-weight: 700; line-height: 1.3; }' +
-      '.cover-meta { position: absolute; top: 230mm; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1.2; }' +
-      '.cover-meta div { margin-bottom: 25mm; }' +
+      '.cover-meta { position: absolute; top: 226mm; left: 12mm; right: 12mm; text-align: center; font-size: 22px; line-height: 1.25; }' +
+      '.cover-meta div { margin-bottom: 12mm; line-height: 1.35; }' +
       '.content { padding: 12mm; }' +
       '.doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f4e79; padding-bottom: 6px; margin-bottom: 10px; }' +
       '.doc-left { display: flex; flex-direction: column; gap: 3px; }' +
@@ -440,7 +479,9 @@ function buildProjectPdfHtml_(report) {
       '.card-fields { flex: 1; min-width: 0; }' +
       '.card-fields table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
       '.card-fields td { padding: 3px 2px; vertical-align: top; font-size: 10px; line-height: 1.35; word-wrap: break-word; border-bottom: 1px solid #f1f5f9; }' +
-      '.card-fields .flabel { width: 72px; font-weight: 700; color: #1f4e79; }' +
+      '.card-fields .flabel { width: 64px; font-weight: 700; color: #1f4e79; }' +
+      '.card-fields .fcolon { width: 8px; }' +
+      '.card-fields .fvalue { word-break: break-word; white-space: normal; }' +
     '</style></head><body>' + coverHtml + pagesHtml + '</body></html>';
 }
 

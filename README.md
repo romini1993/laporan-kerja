@@ -19,8 +19,9 @@ Input laporan project per item (foto + JUDUL + POSISI + DESKRIPSI + DATE), bisa 
    - DESKRIPSI
    - DATE (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
 4. Simpan item. Ulangi beberapa hari untuk project yang sama tanpa perlu menunggu PDF dulu.
-5. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
-   - Halaman cover mengikuti ukuran/penempatan PDF contoh: PT. SHIBATAYA ENGINEERING di atas, logo keselamatan di tengah (tanpa tulisan slogan), REPORT PROJECT, nama project, lalu customer dan periode rata tengah tanpa label (tanpa alamat).
+5. Saat project lama dipilih dari dropdown, semua item + fotonya otomatis tampil di bawah form untuk dicek ulang sebelum membuat PDF.
+6. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
+   - Halaman cover mengikuti ukuran/penempatan PDF contoh: PT. SHIBATAYA ENGINEERING di atas, logo keselamatan di tengah (tanpa tulisan slogan), REPORT PROJECT, nama project, lalu customer / alamat / periode rata tengah tanpa label.
    - Halaman isi: 4 item per halaman, header hanya PT. SHIBATAYA ENGINEERING + customer/alamat (tanpa logo dan slogan).
    - PDF disimpan ke Drive dan otomatis didownload.
 

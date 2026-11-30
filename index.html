@@ -158,6 +158,13 @@
     .result a:hover { text-decoration: underline; }
     .footer-note { color: var(--muted); font-size: 12px; margin-top: 8px; }
     .project-info { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+    .project-preview { margin-top: 12px; }
+    .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 8px; }
+    .preview-card { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--item-bg); }
+    .preview-card img { width: 100%; height: 130px; object-fit: contain; background: var(--preview-bg); border-radius: 6px; display: block; }
+    .preview-card .preview-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; word-break: break-word; }
+    .preview-card strong { color: var(--text); }
+    .preview-title { font-size: 13px; font-weight: 700; margin-top: 4px; }
     @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
       .item-body { grid-template-columns: 1fr; }
@@ -205,6 +212,7 @@
           <div class="hint" id="periodePreview"></div>
         </div>
         <div id="projectInfo" class="project-info"></div>
+        <div id="projectPreview" class="project-preview"></div>
       </div>
     </div>
 
@@ -328,6 +336,7 @@
       var info = document.getElementById('projectInfo');
       if (isNew) {
         info.innerHTML = '';
+        document.getElementById('projectPreview').innerHTML = '';
         document.getElementById('periodeMulai').value = currentMonthISO();
         document.getElementById('periodeSelesai').value = currentMonthISO();
         updatePeriodePreview();
@@ -344,6 +353,35 @@
       if (p.periodeMulai) document.getElementById('periodeMulai').value = p.periodeMulai;
       if (p.periodeSelesai) document.getElementById('periodeSelesai').value = p.periodeSelesai;
       updatePeriodePreview();
+      loadProjectPreview(id);
+    }
+
+    function loadProjectPreview(id) {
+      var box = document.getElementById('projectPreview');
+      box.innerHTML = '<div class="hint">Memuat isi project beserta foto...</div>';
+      api('getProjectItems', { projectId: id }).then(function(res) {
+        if (!res.items || !res.items.length) {
+          box.innerHTML = '<div class="hint">Belum ada item tersimpan untuk project ini.</div>';
+          return;
+        }
+        var html = '<div class="preview-title">Cek ulang ' + res.total + ' item project ini:</div><div class="preview-grid">';
+        for (var i = 0; i < res.items.length; i++) {
+          var it = res.items[i];
+          html += '<div class="preview-card">' +
+            (it.fotoUrl ? '<img src="' + escapeHtml(it.fotoUrl) + '" alt="Foto ' + it.no + '" loading="lazy">' : '<div class="hint">Foto tidak tersedia</div>') +
+            '<div class="preview-meta">' +
+              '<strong>' + it.no + '. ' + escapeHtml(it.judul) + '</strong><br>' +
+              'POSISI: ' + escapeHtml(it.posisi) + '<br>' +
+              'DESKRIPSI: ' + escapeHtml(it.deskripsi) + '<br>' +
+              'DATE: ' + escapeHtml(it.date) +
+            '</div>' +
+          '</div>';
+        }
+        html += '</div>';
+        box.innerHTML = html;
+      }).catch(function(err) {
+        box.innerHTML = '<div class="hint">Gagal memuat isi project: ' + escapeHtml(err.message) + '</div>';
+      });
     }
 
     function makeEmptyItem() {
