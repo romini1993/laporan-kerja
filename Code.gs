@@ -54,6 +54,7 @@ function doPost(e) {
 
     if (action === 'getProjects') return jsonResponse_(getProjects_());
     if (action === 'saveReport') return jsonResponse_(saveReport_(body.payload || body));
+    if (action === 'updateReportItem') return jsonResponse_(updateReportItem_(body.payload || body));
     if (action === 'getProjectItems') return jsonResponse_(getProjectItems_(body.projectId || (body.payload && body.payload.projectId)));
     if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId), body.payload || body));
     if (action === 'ping') return jsonResponse_({ ok: true, message: 'pong' });
@@ -258,6 +259,68 @@ function saveReport_(payload) {
     updateProject_(sheets.project, projectId, nomorAwal + clean.length - 1, null, null, now);
 
     return { ok: true, projectId: projectId, itemsSaved: clean.length, totalItem: nomorAwal + clean.length - 1 };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ───────────────────────── Update item tersimpan ─────────────────────────
+function updateReportItem_(payload) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    payload = payload || {};
+    var projectId = String(payload.projectId || '').trim();
+    var no = Number(payload.no) || 0;
+    if (!projectId || projectId === '__NEW__') throw new Error('Project tidak valid.');
+    if (!no) throw new Error('Nomor item tidak valid.');
+
+    var judul = String(payload.judul || '').trim();
+    var posisi = String(payload.posisi || '').trim();
+    var deskripsi = String(payload.deskripsi || '').trim();
+    var tanggal = String(payload.date || '').trim();
+    var fotoDataUrl = String(payload.fotoDataUrl || '').trim();
+    if (!judul) throw new Error('JUDUL wajib diisi.');
+    if (!posisi) throw new Error('POSISI wajib diisi.');
+    if (!deskripsi) throw new Error('DESKRIPSI wajib diisi.');
+    if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('DATE harus DD-MM-YYYY.');
+
+    var sheets = getSheets_();
+    if (cariProjectRow_(sheets.project, projectId) < 0) throw new Error('Project tidak ditemukan.');
+    var last = sheets.item.getLastRow();
+    var row = -1;
+    if (last >= 2) {
+      var vals = sheets.item.getRange(2, 1, last - 1, ITEM_HEADERS.length).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        if (String(vals[i][1] || '').trim() === projectId && (Number(vals[i][5]) || 0) === no) { row = i + 2; break; }
+      }
+    }
+    if (row < 0) throw new Error('Item #' + no + ' tidak ditemukan.');
+
+    sheets.item.getRange(row, 10, 1, 1).setNumberFormat('@');
+    sheets.item.getRange(row, 7, 1, 4).setValues([[
+      judul,
+      posisi,
+      deskripsi,
+      tanggal
+    ]]);
+
+    if (fotoDataUrl) {
+      var folder = DriveApp.getFolderById(FOLDER_ID);
+      var oldFileId = String(sheets.item.getRange(row, 12).getValue() || '').trim();
+      var fileName = projectId + '_' + no + '_' + sanitizeFileName_(judul);
+      var photoFile = saveDataUrlToDrive_(fotoDataUrl, fileName, folder);
+      sheets.item.getRange(row, 11, 1, 2).setValues([[photoFile.url, photoFile.id]]);
+      if (oldFileId) { try { DriveApp.getFileById(oldFileId).setTrashed(true); } catch (e) {} }
+    }
+
+    var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    var now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+    updateProject_(sheets.project, projectId, Number(sheets.project.getRange(cariProjectRow_(sheets.project, projectId), 7).getValue()) || 0, null, null, now);
+
+    return { ok: true, projectId: projectId, no: no };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   } finally {

@@ -229,6 +229,7 @@
         <button type="button" class="btn btn-primary" id="saveBtn">Simpan Item ke Sheet</button>
         <button type="button" class="btn btn-ghost" id="pdfBtn">Buat PDF Akhir</button>
         <button type="button" class="btn btn-ghost" id="resetBtn">Bersihkan Form</button>
+        <button type="button" class="btn btn-danger" id="cancelEditBtn" style="display:none;">Batal Edit</button>
       </div>
       <div id="status" class="status"></div>
       <div id="result" class="result"></div>
@@ -242,6 +243,8 @@
     var BULAN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
     var projects = [];
     var items = [];
+    var previewItems = [];
+    var editing = null;
 
     function currentMonthISO() {
       var d = new Date();
@@ -360,11 +363,12 @@
       var box = document.getElementById('projectPreview');
       box.innerHTML = '<div class="hint">Memuat isi project beserta foto...</div>';
       api('getProjectItems', { projectId: id }).then(function(res) {
-        if (!res.items || !res.items.length) {
+        previewItems = res.items || [];
+        if (!previewItems.length) {
           box.innerHTML = '<div class="hint">Belum ada item tersimpan untuk project ini.</div>';
           return;
         }
-        var html = '<div class="preview-title">Cek ulang ' + res.total + ' item project ini:</div><div class="preview-grid">';
+        var html = '<div class="preview-title">Cek ulang ' + res.total + ' item project ini (klik Edit untuk ubah):</div><div class="preview-grid">';
         for (var i = 0; i < res.items.length; i++) {
           var it = res.items[i];
           html += '<div class="preview-card">' +
@@ -375,6 +379,7 @@
               'DESKRIPSI: ' + escapeHtml(it.deskripsi) + '<br>' +
               'DATE: ' + escapeHtml(it.date) +
             '</div>' +
+            '<button type="button" class="btn btn-ghost btn-sm" style="width:100%;margin-top:8px;" onclick="editSavedItem(\'' + escapeHtml(id) + '\',' + it.no + ')">Edit Item</button>' +
           '</div>';
         }
         html += '</div>';
@@ -385,14 +390,15 @@
     }
 
     function makeEmptyItem() {
-      return { fotoDataUrl: '', fotoName: '', judul: '', posisi: '', deskripsi: '', date: formatDDMMYYYY(todayISO()) };
+      return { fotoDataUrl: '', fotoUrl: '', fotoName: '', judul: '', posisi: '', deskripsi: '', date: formatDDMMYYYY(todayISO()) };
     }
 
     function renderItems() {
       var container = document.getElementById('items');
       container.innerHTML = items.map(function(it, idx) {
-        var preview = it.fotoDataUrl
-          ? '<img class="preview" src="' + it.fotoDataUrl + '" alt="Foto ' + (idx + 1) + '">'
+        var previewSrc = it.fotoDataUrl || it.fotoUrl || '';
+        var preview = previewSrc
+          ? '<img class="preview" src="' + escapeHtml(previewSrc) + '" alt="Foto ' + (idx + 1) + '">'
           : '<div class="preview empty">Klik untuk pilih foto</div>';
         return '' +
           '<div class="item">' +
@@ -431,11 +437,46 @@
     function setDate(idx, iso) { if (items[idx]) { items[idx].date = formatDDMMYYYY(iso); renderItems(); } }
 
     function addItem() {
+      if (editing) { setStatus('Selesaikan atau batalkan edit dulu sebelum menambah item.', 'err'); return; }
       if (items.length >= MAX_ITEMS) { setStatus('Maksimal ' + MAX_ITEMS + ' item per submit.', 'err'); return; }
       items.push(makeEmptyItem());
       renderItems();
       var last = document.getElementById('items').lastElementChild;
       if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function editSavedItem(projectId, no) {
+      var found = null;
+      for (var i = 0; i < previewItems.length; i++) {
+        if (Number(previewItems[i].no) === Number(no)) { found = previewItems[i]; break; }
+      }
+      if (!found) { setStatus('Item tidak ditemukan.', 'err'); return; }
+      editing = { projectId: projectId, no: no };
+      items = [{
+        fotoDataUrl: '',
+        fotoUrl: found.fotoUrl || '',
+        fotoName: 'Foto lama (biarkan kosong jika tidak diganti)',
+        judul: found.judul || '',
+        posisi: found.posisi || '',
+        deskripsi: found.deskripsi || '',
+        date: found.date || ''
+      }];
+      document.getElementById('projectSelect').value = projectId;
+      document.getElementById('saveBtn').textContent = 'Update Item #' + no;
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      clearStatus();
+      renderItems();
+      setStatus('Mengedit item #' + no + '. Kosongkan foto jika tidak ingin mengganti.', 'info');
+      document.getElementById('items').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function cancelEdit() {
+      editing = null;
+      items = [makeEmptyItem()];
+      document.getElementById('saveBtn').textContent = 'Simpan Item ke Sheet';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      clearStatus();
+      renderItems();
     }
 
     function removeItem(idx) { if (items.length > 1) { items.splice(idx, 1); renderItems(); } }
@@ -510,7 +551,7 @@
       if (active.length > MAX_ITEMS) return 'Maksimal ' + MAX_ITEMS + ' item per submit.';
       if (payload.periodeSelesai && payload.periodeMulai && payload.periodeSelesai < payload.periodeMulai) return 'Bulan selesai tidak boleh sebelum bulan mulai.';
       for (var i = 0; i < active.length; i++) {
-        if (!active[i].fotoDataUrl) return 'Foto item #' + (i + 1) + ' belum dipilih.';
+        if (!editing && !active[i].fotoDataUrl) return 'Foto item #' + (i + 1) + ' belum dipilih.';
         if (!active[i].judul) return 'JUDUL item #' + (i + 1) + ' wajib.';
         if (!active[i].posisi) return 'POSISI item #' + (i + 1) + ' wajib.';
         if (!active[i].deskripsi) return 'DESKRIPSI item #' + (i + 1) + ' wajib.';
@@ -549,17 +590,33 @@
       var err = validateItems(payload);
       if (err) { setStatus(err, 'err'); return; }
       var btn = document.getElementById('saveBtn');
+      var normalLabel = editing ? 'Update Item #' + editing.no : 'Simpan Item ke Sheet';
       btn.disabled = true; btn.textContent = 'Menyimpan...';
-      setStatus('Mengupload foto dan menyimpan item ke Sheet...', 'info');
-      api('saveReport', payload).then(function(res) {
-        btn.disabled = false; btn.textContent = 'Simpan Item ke Sheet';
-        setStatus('Item tersimpan. Project: ' + res.projectId, 'ok');
-        showResult({ message: 'Item tersimpan ke Sheet', totalItem: res.totalItem }, false);
+      setStatus(editing ? 'Menyimpan perubahan item...' : 'Mengupload foto dan menyimpan item ke Sheet...', 'info');
+      var action = editing ? 'updateReportItem' : 'saveReport';
+      var body = editing
+        ? {
+            projectId: editing.projectId,
+            no: editing.no,
+            judul: payload.items[0].judul,
+            posisi: payload.items[0].posisi,
+            deskripsi: payload.items[0].deskripsi,
+            date: payload.items[0].date,
+            fotoDataUrl: payload.items[0].fotoDataUrl
+          }
+        : payload;
+      api(action, body).then(function(res) {
+        btn.disabled = false; btn.textContent = normalLabel;
+        setStatus(editing ? 'Item #' + editing.no + ' berhasil diupdate.' : 'Item tersimpan. Project: ' + res.projectId, 'ok');
+        showResult({ message: editing ? 'Item diupdate' : 'Item tersimpan ke Sheet' }, false);
+        editing = null;
+        document.getElementById('cancelEditBtn').style.display = 'none';
         items = [makeEmptyItem()];
         renderItems();
         loadProjects(res.projectId);
+        btn.textContent = 'Simpan Item ke Sheet';
       }).catch(function(e) {
-        btn.disabled = false; btn.textContent = 'Simpan Item ke Sheet';
+        btn.disabled = false; btn.textContent = normalLabel;
         setStatus('Gagal: ' + e.message, 'err');
       });
     }
@@ -589,6 +646,9 @@
 
     function resetForm() {
       if (!confirm('Bersihkan semua item yang belum disimpan?')) return;
+      editing = null;
+      document.getElementById('saveBtn').textContent = 'Simpan Item ke Sheet';
+      document.getElementById('cancelEditBtn').style.display = 'none';
       items = [makeEmptyItem()];
       clearStatus();
       renderItems();
@@ -605,6 +665,7 @@
     document.getElementById('saveBtn').addEventListener('click', saveItems);
     document.getElementById('pdfBtn').addEventListener('click', generatePdf);
     document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('cancelEditBtn').addEventListener('click', cancelEdit);
 
     var savedTheme = '';
     try { savedTheme = localStorage.getItem('laporanTheme') || ''; } catch (e) {}
