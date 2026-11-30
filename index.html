@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#0f172a">
   <title>Laporan Foto Kerja</title>
-  <link rel="manifest" href="?file=manifest.json">
+  <link rel="manifest" href="manifest.json">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -235,6 +235,7 @@
 
   <script>
     var MAX_ITEMS = 4;
+    var API_URL = 'https://script.google.com/macros/s/AKfycbxr1LTvygWmlPh--hSET8VoINPr0aH8OUGff2lAEkiGS8ncMpgBar3a0HMzkH75X3NV/exec';
     var items = [];
 
     function todayISO() {
@@ -425,6 +426,42 @@
       }
     }
 
+    function handleSaveResult(res, btn) {
+      btn.disabled = false;
+      btn.textContent = 'Simpan & Buat PDF';
+      if (!res || !res.ok) {
+        setStatus('Gagal: ' + (res && res.error ? res.error : 'Respons tidak valid'), 'err');
+        return;
+      }
+      setStatus('Laporan berhasil disimpan ke Sheet dan PDF tersimpan di Drive.', 'ok');
+      showResult(res);
+      if (res.pdfBase64) {
+        try { downloadPdf(res.pdfBase64, res.pdfName); } catch (e) { console.warn('Auto download gagal', e); }
+      }
+    }
+
+    function handleSaveError(err, btn) {
+      btn.disabled = false;
+      btn.textContent = 'Simpan & Buat PDF';
+      var msg = (err && err.message) ? err.message : String(err || 'Unknown error');
+      setStatus('Gagal: ' + msg, 'err');
+    }
+
+    function submitViaFetch(payload, btn) {
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveReport', payload: payload })
+      })
+        .then(function(r) { return r.text(); })
+        .then(function(text) {
+          var res;
+          try { res = JSON.parse(text); } catch (e) { throw new Error('Respons server tidak valid: ' + text.slice(0, 120)); }
+          handleSaveResult(res, btn);
+        })
+        .catch(function(err) { handleSaveError(err, btn); });
+    }
+
     function submitForm() {
       clearStatus();
       var payload = getPayload();
@@ -436,26 +473,14 @@
       btn.textContent = 'Menyimpan...';
       setStatus('Mengupload foto, menyimpan ke Sheet, dan membuat PDF...', 'info');
 
-      google.script.run
-        .withSuccessHandler(function(res) {
-          btn.disabled = false;
-          btn.textContent = 'Simpan & Buat PDF';
-          if (!res || !res.ok) {
-            setStatus('Gagal: ' + (res && res.error ? res.error : 'Respons tidak valid'), 'err');
-            return;
-          }
-          setStatus('Laporan berhasil disimpan ke Sheet dan PDF tersimpan di Drive.', 'ok');
-          showResult(res);
-          if (res.pdfBase64) {
-            try { downloadPdf(res.pdfBase64, res.pdfName); } catch (e) { console.warn('Auto download gagal', e); }
-          }
-        })
-        .withFailureHandler(function(err) {
-          btn.disabled = false;
-          btn.textContent = 'Simpan & Buat PDF';
-          setStatus('Gagal: ' + (err && err.message ? err.message : err), 'err');
-        })
-        .saveReport(payload);
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) { handleSaveResult(res, btn); })
+          .withFailureHandler(function(err) { handleSaveError(err, btn); })
+          .saveReport(payload);
+      } else {
+        submitViaFetch(payload, btn);
+      }
     }
 
     function resetForm() {
@@ -478,7 +503,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('?file=sw.js').catch(function() {});
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
       });
     }
   </script>

@@ -19,13 +19,19 @@
  * 7. Buka URL /exec di HP/browser untuk memakai PWA.
  */
 
-var SPREADSHEET_ID = '127P8zHKf-vc6csQawKnxBVLaVBJPSDjKEXLw5vBTRm0'; // Spreadsheet tujuan
 var SHEET_NAME = 'Laporan';
 var FOLDER_ID = '1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ'; // Folder Drive untuk foto & PDF
 var HEADERS = ['Timestamp', 'ReportID', 'Tanggal', 'Customer', 'Project', 'No', 'FotoURL', 'FotoFileID', 'Keterangan', 'PDFURL', 'PDFFileID'];
 
 function doGet(e) {
-  var file = (e && e.parameter && e.parameter.file) || '';
+  var params = (e && e.parameter) || {};
+  var file = params.file || '';
+  var action = params.action || '';
+
+  if (action === 'ping') {
+    return jsonResponse_({ ok: true, message: 'Laporan Foto Kerja API aktif' });
+  }
+
   if (file === 'manifest.json') {
     return ContentService.createTextOutput(getManifest_())
       .setMimeType(ContentService.MimeType.JSON);
@@ -39,6 +45,31 @@ function doGet(e) {
     .setTitle('Laporan Foto Kerja')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  try {
+    var body = {};
+    var raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    try { body = JSON.parse(raw); } catch (parseErr) { body = {}; }
+    var action = String(body.action || (e && e.parameter && e.parameter.action) || '').trim();
+
+    if (action === 'saveReport') {
+      return jsonResponse_(saveReport(body.payload || body));
+    }
+    if (action === 'ping') {
+      return jsonResponse_({ ok: true, message: 'pong' });
+    }
+
+    return jsonResponse_({ ok: false, error: 'Action tidak dikenal: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
+  }
+}
+
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function setup() {
@@ -165,10 +196,8 @@ function saveReport(payload) {
 }
 
 function getOrCreateSheet_() {
-  if (!SPREADSHEET_ID || SPREADSHEET_ID === 'SPREADSHEET_ID') {
-    throw new Error('SPREADSHEET_ID belum diisi di Code.gs.');
-  }
-  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Spreadsheet aktif tidak ditemukan. Pastikan script terpasang di Google Sheet.');
   var sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);

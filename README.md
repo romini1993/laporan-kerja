@@ -45,30 +45,42 @@ Aplikasi input laporan hasil kerjaan dengan foto, simpan ke Google Sheet baru, d
 
 > 1 laporan dengan beberapa foto akan tersimpan sebagai beberapa baris (1 baris per item foto) dengan `ReportID` yang sama.
 
+## Arsitektur
+
+- **Frontend**: `index.html` di GitHub Pages (repo ini).
+- **Backend**: `Code.gs` di Google Apps Script (terpasang pada Google Sheet aktif), di-deploy sebagai Web App.
+- Frontend mengirim data ke Apps Script lewat `fetch` POST ke URL `/exec`.
+
 ## Cara pasang
 
-1. **Buat Google Spreadsheet baru** (terpisah dari Konbrut). Salin ID spreadsheet dari URL:
-   `https://docs.google.com/spreadsheets/d/<SPREADSHEET_ID>/edit`
-2. Buka spreadsheet > **Extensions > Apps Script**.
-3. Hapus isi `Code.gs` bawaan, lalu tempel isi file `Code.gs` dari folder ini.
-4. Klik **+ > HTML**, beri nama `index` (tanpa `.html`), lalu tempel isi `index.html`.
-5. Di `Code.gs`, pastikan konfigurasi sudah benar:
+### 1. Siapkan Google Sheet + Apps Script
+1. Buka Google Sheet tujuan (spreadsheet baru, terpisah dari Konbrut).
+2. Pilih **Extensions > Apps Script**.
+3. Tempel isi `Code.gs` dari repo ini ke `Code.gs` di Apps Script.
+4. Pastikan konfigurasi di `Code.gs`:
 
    ```js
-   var SPREADSHEET_ID = '127P8zHKf-vc6csQawKnxBVLaVBJPSDjKEXLw5vBTRm0'; // Spreadsheet tujuan
    var SHEET_NAME = 'Laporan';
    var FOLDER_ID = '1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ'; // folder foto & PDF
    ```
 
-6. Jalankan fungsi **`setup()`** sekali dari editor Apps Script dan beri izin akses.
-7. Deploy: **Deploy > New deployment > Web app**
+   > Script ini memakai **Sheet aktif** (`getActiveSpreadsheet()`), jadi tidak perlu isi Spreadsheet ID.
+
+5. Jalankan fungsi **`setup()`** sekali dan beri izin akses.
+6. Deploy: **Deploy > New deployment > Web app**
    - **Execute as**: Me
-   - **Who has access**: Anyone / Anyone with Google account (sesuai kebutuhan)
-8. Buka URL Web App (`.../exec`) di HP/browser.
+   - **Who has access**: Anyone
+7. Salin URL Web App (`.../exec`).
+
+### 2. Hubungkan frontend GitHub Pages
+1. Pastikan `API_URL` di `index.html` menunjuk ke URL Web App Apps Script kamu.
+2. Push repo ini ke GitHub.
+3. Aktifkan **GitHub Pages** dari branch `main` (root).
+4. Buka URL GitHub Pages, misalnya `https://romini1993.github.io/laporan-kerja/`.
 
 ## Catatan
 
-- Folder Drive target saat ini: `1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ` (foto dan PDF disimpan di folder yang sama).
+- Folder Drive target: `1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ` (foto dan PDF disimpan di folder yang sama).
 - Gambar dikompres di sisi client (maksimal sisi 1280px, JPEG quality 0.72) agar tidak terlalu besar.
-- `google.script.run` digunakan karena UI di-serve oleh Apps Script HtmlService, sehingga tidak perlu setup CORS.
-- Service worker/PWA installability pada URL `script.google.com` bisa terbatas tergantung browser; fungsi utama aplikasi tetap berjalan normal di browser HP.
+- Jika mengubah `Code.gs`, lakukan **Deploy > Manage deployments > Edit > New version > Deploy** agar perubahan aktif.
+- Jika mengubah `index.html`, cukup push ke GitHub; GitHub Pages akan ikut ter-update.
