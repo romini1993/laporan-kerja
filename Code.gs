@@ -103,7 +103,8 @@ function getSheets_() {
 }
 
 function ensureHeader_(sheet, headers, widths) {
-  if (sheet.getLastColumn() < headers.length) sheet.insertColumnsAfter(sheet.getLastColumn(), headers.length - sheet.getLastColumn());
+  var maxCol = Math.max(1, sheet.getMaxColumns());
+  if (maxCol < headers.length) sheet.insertColumnsAfter(maxCol, headers.length - maxCol);
   sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e8f0fe');
