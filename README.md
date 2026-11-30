@@ -2,6 +2,10 @@
 
 Aplikasi input laporan hasil kerjaan dengan foto, simpan ke Google Sheet baru, dan generate PDF.
 
+## Web App
+
+- URL: https://script.google.com/macros/s/AKfycbxr1LTvygWmlPh--hSET8VoINPr0aH8OUGff2lAEkiGS8ncMpgBar3a0HMzkH75X3NV/exec
+
 ## Struktur file
 
 - `Code.gs` - backend Apps Script (simpan ke Sheet, upload foto ke Drive, generate PDF)
