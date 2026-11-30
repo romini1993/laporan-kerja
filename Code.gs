@@ -1,5 +1,5 @@
 /**
- * Laporan Foto Kerja - Google Apps Script backend
+ * Laporan - Google Apps Script backend
  *
  * Fitur:
  * - Terima input laporan (tanggal, customer, project, sampai 4 foto+keterangan)
@@ -29,7 +29,7 @@ function doGet(e) {
   var action = params.action || '';
 
   if (action === 'ping') {
-    return jsonResponse_({ ok: true, message: 'Laporan Foto Kerja API aktif' });
+    return jsonResponse_({ ok: true, message: 'Laporan API aktif' });
   }
 
   if (file === 'manifest.json') {
@@ -42,7 +42,7 @@ function doGet(e) {
   }
 
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Laporan Foto Kerja')
+    .setTitle('Laporan')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -276,7 +276,7 @@ function buildPdfHtml_(report) {
       '.footer { margin-top: 10px; font-size: 10px; color: #6b7280; text-align: right; }' +
     '</style></head><body>' +
       '<div class="header">' +
-        '<p class="title">Laporan Foto Kerja</p>' +
+        '<p class="title">Laporan</p>' +
         '<table class="meta">' +
           '<tr><td class="label">Tanggal</td><td>: ' + escapeHtml_(report.tanggal) + '</td></tr>' +
           '<tr><td class="label">Customer</td><td>: ' + escapeHtml_(report.customer) + '</td></tr>' +
@@ -318,8 +318,8 @@ function escapeHtmlAttr_(s) {
 
 function getManifest_() {
   return JSON.stringify({
-    name: 'Laporan Foto Kerja',
-    short_name: 'Laporan Foto',
+    name: 'Laporan',
+    short_name: 'Laporan',
     start_url: '.',
     display: 'standalone',
     background_color: '#0f172a',

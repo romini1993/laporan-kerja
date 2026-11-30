@@ -1,4 +1,4 @@
-# Laporan Foto Kerja (PWA + Google Apps Script)
+# Laporan (PWA + Google Apps Script)
 
 Aplikasi input laporan hasil kerjaan dengan foto, simpan ke Google Sheet baru, dan generate PDF.
 
