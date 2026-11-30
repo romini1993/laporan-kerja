@@ -8,7 +8,7 @@
  * - Generate PDF laporan, simpan ke Drive, dan kirim base64 untuk download
  *
  * CARA PASANG:
- * 1. Buat Google Spreadsheet baru, salin ID-nya ke SPREADSHEET_ID.
+ * 1. Buka Google Spreadsheet tujuan, lalu Extensions > Apps Script.
  * 2. Buka Extensions > Apps Script pada spreadsheet itu (atau buat project Apps Script baru).
  * 3. Buat file Code.gs dan tempel isi file ini.
  * 4. Buat file HTML bernama "index" dan tempel isi index.html.
@@ -75,9 +75,10 @@ function jsonResponse_(obj) {
 function setup() {
   var sheet = getOrCreateSheet_();
   var folder = DriveApp.getFolderById(FOLDER_ID);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
   return {
     ok: true,
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: ss ? ss.getId() : '',
     sheetName: sheet.getName(),
     folderName: folder.getName()
   };
