@@ -357,20 +357,14 @@ function buildProjectPdfHtml_(report) {
   var coverHtml = '' +
     '<section class="page cover">' +
       '<div class="cover-brand">PT. SHIBATAYA ENGINEERING</div>' +
-      '<div class="cover-safety">' +
-        '<img class="cover-logo" src="' + LOGO_DATA_URL + '" alt="logo keselamatan">' +
-        '<div class="cover-slogan">Utamakan Keselamatan dan Kesehatan Kerja</div>' +
-      '</div>' +
-      '<div class="cover-spacer"></div>' +
+      '<img class="cover-logo" src="' + LOGO_DATA_URL + '" alt="logo keselamatan">' +
+      '<div class="cover-slogan">Utamakan Keselamatan dan Kesehatan Kerja</div>' +
       '<div class="cover-title">REPORT PROJECT</div>' +
       '<div class="cover-project">' + escapeHtml_(report.namaProject) + '</div>' +
-      '<div class="cover-spacer small"></div>' +
       '<div class="cover-meta">' +
         '<div>' + escapeHtml_(report.customer) + '</div>' +
-        (report.alamat ? '<div>' + escapeHtml_(report.alamat) + '</div>' : '') +
         '<div>' + escapeHtml_(periode) + '</div>' +
       '</div>' +
-      '<div class="cover-spacer"></div>' +
     '</section>';
 
   var pagesHtml = '';
@@ -401,10 +395,6 @@ function buildProjectPdfHtml_(report) {
         '<div class="doc-header">' +
           '<div class="doc-left">' +
             '<div class="brand-name">PT. SHIBATAYA ENGINEERING</div>' +
-            '<div class="doc-safety">' +
-              '<img class="doc-logo" src="' + LOGO_DATA_URL + '" alt="logo keselamatan">' +
-              '<span>Utamakan Keselamatan dan Kesehatan Kerja</span>' +
-            '</div>' +
           '</div>' +
           '<div class="doc-right">' +
             '<div class="doc-report">REPORT</div>' +
@@ -418,26 +408,23 @@ function buildProjectPdfHtml_(report) {
 
   return '' +
     '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>' +
-      '@page { size: A4 portrait; margin: 10mm; }' +
+      '@page { size: A4 portrait; margin: 0; }' +
       '* { box-sizing: border-box; }' +
       'body { font-family: Arial, sans-serif; color: #111827; margin: 0; font-size: 10px; }' +
-      '.page { page-break-after: always; height: 277mm; position: relative; }' +
+      '.page { width: 210mm; height: 297mm; position: relative; page-break-after: always; overflow: hidden; }' +
       '.page:last-child { page-break-after: auto; }' +
-      '.cover { border: 1px solid #1f4e79; padding: 14mm; text-align: center; }' +
-      '.cover-brand { font-size: 20px; font-weight: 700; color: #1f4e79; letter-spacing: 1px; }' +
-      '.cover-safety { margin-top: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; }' +
-      '.cover-logo { width: 58px; height: 58px; object-fit: contain; }' +
-      '.cover-slogan { font-size: 10px; color: #374151; margin-top: 4px; }' +
-      '.cover-spacer { height: 34mm; }' +
-      '.cover-spacer.small { height: 10mm; }' +
-      '.cover-title { font-size: 22px; font-weight: 700; letter-spacing: 2px; }' +
-      '.cover-project { font-size: 17px; font-weight: 700; margin-top: 10px; }' +
-      '.cover-meta { text-align: center; margin-top: 10px; font-size: 12px; line-height: 1.6; }' +
+      '.cover { text-align: center; }' +
+      '.cover-brand { position: absolute; top: 38mm; left: 0; right: 0; font-size: 26px; font-weight: 700; color: #111827; letter-spacing: 1px; }' +
+      '.cover-logo { position: absolute; top: 53mm; left: 50%; transform: translateX(-50%); width: 86mm; height: 86mm; object-fit: contain; }' +
+      '.cover-slogan { position: absolute; top: 140mm; left: 0; right: 0; font-size: 13px; color: #374151; }' +
+      '.cover-title { position: absolute; top: 154mm; left: 0; right: 0; font-size: 24px; font-weight: 700; letter-spacing: 2px; }' +
+      '.cover-project { position: absolute; top: 198mm; left: 12mm; right: 12mm; font-size: 22px; font-weight: 700; line-height: 1.3; }' +
+      '.cover-meta { position: absolute; top: 230mm; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1.2; }' +
+      '.cover-meta div { margin-bottom: 25mm; }' +
+      '.content { padding: 12mm; }' +
       '.doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f4e79; padding-bottom: 6px; margin-bottom: 10px; }' +
       '.doc-left { display: flex; flex-direction: column; gap: 3px; }' +
-      '.doc-safety { display: flex; align-items: center; gap: 5px; font-size: 9px; color: #374151; }' +
-      '.doc-logo { width: 30px; height: 30px; object-fit: contain; }' +
-      '.brand-name { font-size: 13px; font-weight: 700; color: #1f4e79; }' +
+      '.brand-name { font-size: 14px; font-weight: 700; color: #1f4e79; }' +
       '.doc-right { text-align: right; }' +
       '.doc-report { font-size: 14px; font-weight: 700; letter-spacing: 1px; }' +
       '.doc-customer { font-size: 10px; font-weight: 700; margin-top: 2px; }' +

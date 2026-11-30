@@ -20,8 +20,8 @@ Input laporan project per item (foto + JUDUL + POSISI + DESKRIPSI + DATE), bisa 
    - DATE (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
 4. Simpan item. Ulangi beberapa hari untuk project yang sama tanpa perlu menunggu PDF dulu.
 5. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
-   - Halaman cover: PT. SHIBATAYA ENGINEERING di paling atas, logo keselamatan + slogan di bawahnya, REPORT PROJECT, nama project, lalu customer / alamat / periode rata tengah tanpa label.
-   - Halaman isi: 4 item per halaman, header tetap berisi PT. SHIBATAYA ENGINEERING + logo keselamatan + slogan **Utamakan Keselamatan dan Kesehatan Kerja** + customer/alamat.
+   - Halaman cover mengikuti ukuran/penempatan PDF contoh: PT. SHIBATAYA ENGINEERING di atas, logo keselamatan di tengah, REPORT PROJECT, nama project, lalu customer dan periode rata tengah tanpa label (tanpa alamat).
+   - Halaman isi: 4 item per halaman, header hanya PT. SHIBATAYA ENGINEERING + customer/alamat (tanpa logo dan slogan).
    - PDF disimpan ke Drive dan otomatis didownload.
 
 ## Struktur Sheet
