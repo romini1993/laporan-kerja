@@ -11,22 +11,23 @@ Input laporan project per item (foto + JUDUL + POSISI + DESKRIPSI + DATE), bisa 
 ## Alur
 
 1. Pilih project yang sudah ada dari dropdown, atau buat project baru (nama project, customer, alamat customer).
-2. Isi maksimal 4 item per submit. Tiap item berisi:
+2. Tentukan **Periode Project** di bawah alamat customer. Pilih bulan mulai dan bulan selesai (default: bulan berjalan). Bisa satu bulan atau rentang, misal `JANUARI-MARET 2026`.
+3. Klik **+ Tambah Item** seperlunya (maksimal 200 item per submit). Tiap item berisi:
    - Foto dari HP (dikompres otomatis)
    - JUDUL
    - POSISI
    - DESKRIPSI
-   - DATE (DD-MM-YYYY, kalender tetap bisa dipakai)
-3. Simpan item. Ulangi beberapa hari untuk project yang sama.
-4. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
-   - Halaman cover: logo, PT. SHIBATAYA ENGINEERING, REPORT PROJECT, nama project, customer, alamat, periode.
-   - Halaman isi: 4 item per halaman, header tetap berisi logo + slogan **Utamakan Keselamatan dan Kesehatan Kerja** + PT. SHIBATAYA ENGINEERING + customer/alamat.
+   - DATE (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
+4. Simpan item. Ulangi beberapa hari untuk project yang sama tanpa perlu menunggu PDF dulu.
+5. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
+   - Halaman cover: PT. SHIBATAYA ENGINEERING di paling atas, logo keselamatan + slogan di bawahnya, REPORT PROJECT, nama project, lalu customer / alamat / periode rata tengah tanpa label.
+   - Halaman isi: 4 item per halaman, header tetap berisi PT. SHIBATAYA ENGINEERING + logo keselamatan + slogan **Utamakan Keselamatan dan Kesehatan Kerja** + customer/alamat.
    - PDF disimpan ke Drive dan otomatis didownload.
 
 ## Struktur Sheet
 
 ### Tab `Project`
-`ProjectID | Nama Project | Customer | Alamat Customer | Dibuat | Update Terakhir | Total Item | PDF URL | PDF FileID`
+`ProjectID | Nama Project | Customer | Alamat Customer | Dibuat | Update Terakhir | Total Item | PDF URL | PDF FileID | Periode Mulai | Periode Selesai`
 
 ### Tab `Laporan`
 `Timestamp | ProjectID | Nama Project | Customer | Alamat Customer | No | JUDUL | POSISI | DESKRIPSI | DATE | FotoURL | FotoFileID`

@@ -94,6 +94,10 @@
       box-shadow: 0 0 0 3px rgba(37,99,235,.12);
     }
     .field input[readonly] { background: var(--photo-bg); color: var(--muted); }
+    .date-row { display: flex; gap: 6px; align-items: center; }
+    .date-row input[type="text"] { flex: 1; min-width: 0; }
+    .date-row button { flex: 0 0 auto; height: 44px; }
+    .hidden-date { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
     .section-title h2 { margin: 0; font-size: 18px; }
@@ -178,7 +182,7 @@
 
     <div class="card">
       <h1>Laporan</h1>
-      <p class="sub">Input per project bisa dicicil beberapa hari. Maksimal 4 item per submit, lalu buat PDF akhir.</p>
+      <p class="sub">Input per project bisa dicicil beberapa hari. Tambah item seperlunya (maksimal 200 per submit), lalu buat PDF akhir.</p>
       <div style="margin-top:14px;">
         <div class="field" style="margin-bottom:8px;">
           <label for="projectSelect">Project</label>
@@ -193,6 +197,14 @@
           </div>
           <div class="field"><label for="alamat">Alamat Customer</label><input type="text" id="alamat" placeholder="Alamat lengkap customer"></div>
         </div>
+        <div class="field">
+          <label>Periode Project</label>
+          <div class="grid">
+            <div class="field"><label for="periodeMulai">Bulan Mulai</label><input type="month" id="periodeMulai" onchange="updatePeriodePreview()"></div>
+            <div class="field"><label for="periodeSelesai">Bulan Selesai</label><input type="month" id="periodeSelesai" onchange="updatePeriodePreview()"></div>
+          </div>
+          <div class="hint" id="periodePreview"></div>
+        </div>
         <div id="projectInfo" class="project-info"></div>
       </div>
     </div>
@@ -206,21 +218,48 @@
       </div>
       <div id="items"></div>
       <div class="actions">
+        <button type="button" class="btn btn-ghost" id="addItemBtn">+ Tambah Item</button>
         <button type="button" class="btn btn-primary" id="saveBtn">Simpan Item ke Sheet</button>
         <button type="button" class="btn btn-ghost" id="pdfBtn">Buat PDF Akhir</button>
         <button type="button" class="btn btn-ghost" id="resetBtn">Bersihkan Form</button>
       </div>
       <div id="status" class="status"></div>
       <div id="result" class="result"></div>
-      <div class="footer-note">PDF akhir berisi cover + seluruh item project (4 item per halaman). PDF disimpan ke Drive dan bisa didownload.</div>
+      <div class="footer-note">PDF akhir berisi cover + seluruh item project (4 item per halaman). PDF disimpan ke Drive dan bisa didownload. Simpan bisa dilakukan berkali-kali untuk project yang sama; nomor item tetap urut.</div>
     </div>
   </div>
 
   <script>
     var API_URL = 'https://script.google.com/macros/s/AKfycbxr1LTvygWmlPh--hSET8VoINPr0aH8OUGff2lAEkiGS8ncMpgBar3a0HMzkH75X3NV/exec';
-    var MAX_ITEMS = 4;
+    var MAX_ITEMS = 200;
+    var BULAN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
     var projects = [];
     var items = [];
+
+    function currentMonthISO() {
+      var d = new Date();
+      return String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function formatPeriodeLabel(mulai, selesai) {
+      var a = String(mulai || '').match(/^(\d{4})-(\d{2})$/);
+      if (!a) return '';
+      var b = String(selesai || '').match(/^(\d{4})-(\d{2})$/) || a;
+      var y1 = parseInt(a[1], 10), m1 = parseInt(a[2], 10) - 1;
+      var y2 = parseInt(b[1], 10), m2 = parseInt(b[2], 10) - 1;
+      if (m1 < 0 || m1 > 11 || m2 < 0 || m2 > 11) return '';
+      if (y1 === y2 && m1 === m2) return BULAN[m1] + ' ' + y1;
+      if (y1 === y2) return BULAN[m1] + '-' + BULAN[m2] + ' ' + y2;
+      return BULAN[m1] + ' ' + y1 + ' - ' + BULAN[m2] + ' ' + y2;
+    }
+
+    function updatePeriodePreview() {
+      var label = formatPeriodeLabel(
+        document.getElementById('periodeMulai').value,
+        document.getElementById('periodeSelesai').value
+      );
+      document.getElementById('periodePreview').textContent = label ? 'Tampilan di PDF: ' + label : '';
+    }
 
     function todayISO() {
       var d = new Date();
@@ -288,7 +327,13 @@
       var isNew = id === '__NEW__';
       document.getElementById('newProjectFields').style.display = isNew ? 'block' : 'none';
       var info = document.getElementById('projectInfo');
-      if (isNew) { info.innerHTML = ''; return; }
+      if (isNew) {
+        info.innerHTML = '';
+        document.getElementById('periodeMulai').value = currentMonthISO();
+        document.getElementById('periodeSelesai').value = currentMonthISO();
+        updatePeriodePreview();
+        return;
+      }
       var p = null;
       for (var i = 0; i < projects.length; i++) if (projects[i].id === id) p = projects[i];
       if (!p) { info.innerHTML = ''; return; }
@@ -297,6 +342,9 @@
       if (p.alamat) html += '<span class="hint">Alamat: ' + escapeHtml(p.alamat) + '</span>';
       if (p.pdfUrl) html += '<a href="' + escapeHtml(p.pdfUrl) + '" target="_blank" rel="noopener">PDF terakhir</a>';
       info.innerHTML = html;
+      if (p.periodeMulai) document.getElementById('periodeMulai').value = p.periodeMulai;
+      if (p.periodeSelesai) document.getElementById('periodeSelesai').value = p.periodeSelesai;
+      updatePeriodePreview();
     }
 
     function makeEmptyItem() {
@@ -324,9 +372,12 @@
                 '<div class="field"><label>JUDUL</label><input type="text" value="' + escapeHtml(it.judul) + '" oninput="updateField(' + idx + ',\'judul\',this.value)"></div>' +
                 '<div class="field"><label>POSISI</label><input type="text" value="' + escapeHtml(it.posisi) + '" oninput="updateField(' + idx + ',\'posisi\',this.value)"></div>' +
                 '<div class="field"><label>DESKRIPSI</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
-                '<div class="field" style="position:relative;margin-bottom:0;"><label>DATE</label>' +
-                  '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" readonly>' +
-                  '<input type="date" id="datePick' + idx + '" style="position:absolute;left:0;top:22px;width:100%;height:44px;opacity:0;z-index:2;cursor:pointer;" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
+                '<div class="field" style="margin-bottom:0;"><label>DATE</label>' +
+                  '<div class="date-row">' +
+                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" oninput="updateField(' + idx + ',\'date\',this.value)">' +
+                    '<button type="button" class="btn btn-ghost btn-sm" onclick="openDatePicker(' + idx + ')" title="Pilih tanggal">📅</button>' +
+                    '<input type="date" id="datePick' + idx + '" class="hidden-date" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -340,7 +391,26 @@
     }
 
     function updateField(idx, key, val) { if (items[idx]) items[idx][key] = val; }
+
+    function openDatePicker(idx) {
+      var el = document.getElementById('datePick' + idx);
+      if (!el) return;
+      if (typeof el.showPicker === 'function') {
+        try { el.showPicker(); return; } catch (e) {}
+      }
+      try { el.focus(); el.click(); } catch (e) {}
+    }
+
     function setDate(idx, iso) { if (items[idx]) { items[idx].date = formatDDMMYYYY(iso); renderItems(); } }
+
+    function addItem() {
+      if (items.length >= MAX_ITEMS) { setStatus('Maksimal ' + MAX_ITEMS + ' item per submit.', 'err'); return; }
+      items.push(makeEmptyItem());
+      renderItems();
+      var last = document.getElementById('items').lastElementChild;
+      if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
     function removeItem(idx) { if (items.length > 1) { items.splice(idx, 1); renderItems(); } }
 
     function handleFile(ev, idx) {
@@ -388,6 +458,8 @@
         namaProject: document.getElementById('namaProject').value.trim(),
         customer: document.getElementById('customer').value.trim(),
         alamat: document.getElementById('alamat').value.trim(),
+        periodeMulai: document.getElementById('periodeMulai').value,
+        periodeSelesai: document.getElementById('periodeSelesai').value,
         items: items.map(function(it) {
           return {
             fotoDataUrl: it.fotoDataUrl,
@@ -408,7 +480,8 @@
       }
       var active = payload.items.filter(function(it) { return it.fotoDataUrl || it.judul || it.posisi || it.deskripsi; });
       if (!active.length) return 'Minimal 1 item harus diisi.';
-      if (active.length > MAX_ITEMS) return 'Maksimal 4 item.';
+      if (active.length > MAX_ITEMS) return 'Maksimal ' + MAX_ITEMS + ' item per submit.';
+      if (payload.periodeSelesai && payload.periodeMulai && payload.periodeSelesai < payload.periodeMulai) return 'Bulan selesai tidak boleh sebelum bulan mulai.';
       for (var i = 0; i < active.length; i++) {
         if (!active[i].fotoDataUrl) return 'Foto item #' + (i + 1) + ' belum dipilih.';
         if (!active[i].judul) return 'JUDUL item #' + (i + 1) + ' wajib.';
@@ -497,6 +570,7 @@
     }
 
     document.getElementById('themeToggle').addEventListener('click', function() { applyTheme(!document.body.classList.contains('dark')); });
+    document.getElementById('addItemBtn').addEventListener('click', addItem);
     document.getElementById('saveBtn').addEventListener('click', saveItems);
     document.getElementById('pdfBtn').addEventListener('click', generatePdf);
     document.getElementById('resetBtn').addEventListener('click', resetForm);
@@ -504,6 +578,9 @@
     var savedTheme = '';
     try { savedTheme = localStorage.getItem('laporanTheme') || ''; } catch (e) {}
     applyTheme(savedTheme === 'dark');
+    document.getElementById('periodeMulai').value = currentMonthISO();
+    document.getElementById('periodeSelesai').value = currentMonthISO();
+    updatePeriodePreview();
     items = [makeEmptyItem()];
     renderItems();
     loadProjects();
