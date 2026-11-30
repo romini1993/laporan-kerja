@@ -403,9 +403,9 @@ function buildProjectPdfHtml_(report) {
       '<div class="cover-title">REPORT PROJECT</div>' +
       '<div class="cover-project">' + escapeHtml_(report.namaProject) + '</div>' +
       '<div class="cover-meta">' +
-        '<div>' + escapeHtml_(report.customer) + '</div>' +
-        (report.alamat ? '<div>' + escapeHtml_(report.alamat) + '</div>' : '') +
-        '<div>' + escapeHtml_(periode) + '</div>' +
+        '<div class="cover-customer">' + escapeHtml_(report.customer) + '</div>' +
+        (report.alamat ? '<div class="cover-address">' + escapeHtml_(report.alamat) + '</div>' : '') +
+        '<div class="cover-period">' + escapeHtml_(periode) + '</div>' +
       '</div>' +
     '</section>';
 
@@ -460,8 +460,11 @@ function buildProjectPdfHtml_(report) {
       '.cover-logo { position: absolute; top: 53mm; left: 50%; transform: translateX(-50%); width: 86mm; height: 86mm; object-fit: contain; }' +
       '.cover-title { position: absolute; top: 154mm; left: 0; right: 0; font-size: 24px; font-weight: 700; letter-spacing: 2px; }' +
       '.cover-project { position: absolute; top: 198mm; left: 12mm; right: 12mm; font-size: 22px; font-weight: 700; line-height: 1.3; }' +
-      '.cover-meta { position: absolute; top: 226mm; left: 12mm; right: 12mm; text-align: center; font-size: 22px; line-height: 1.25; }' +
+      '.cover-meta { position: absolute; top: 226mm; left: 12mm; right: 12mm; text-align: center; line-height: 1.25; }' +
       '.cover-meta div { margin-bottom: 12mm; line-height: 1.35; }' +
+      '.cover-customer { font-size: 22px; font-weight: 700; }' +
+      '.cover-address { font-size: 14px; color: #374151; }' +
+      '.cover-period { font-size: 20px; }' +
       '.content { padding: 12mm; }' +
       '.doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f4e79; padding-bottom: 6px; margin-bottom: 10px; }' +
       '.doc-left { display: flex; flex-direction: column; gap: 3px; }' +

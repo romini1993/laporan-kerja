@@ -94,9 +94,9 @@
       box-shadow: 0 0 0 3px rgba(37,99,235,.12);
     }
     .field input[readonly] { background: var(--photo-bg); color: var(--muted); }
-    .date-row { display: flex; gap: 6px; align-items: center; }
+    .date-row { position: relative; display: flex; gap: 6px; align-items: center; }
     .date-row input[type="text"] { flex: 1; min-width: 0; }
-    .hidden-date { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .date-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
     .section-title h2 { margin: 0; font-size: 18px; }
@@ -409,10 +409,10 @@
                 '<div class="field"><label>JUDUL</label><input type="text" value="' + escapeHtml(it.judul) + '" oninput="updateField(' + idx + ',\'judul\',this.value)"></div>' +
                 '<div class="field"><label>POSISI</label><input type="text" value="' + escapeHtml(it.posisi) + '" oninput="updateField(' + idx + ',\'posisi\',this.value)"></div>' +
                 '<div class="field"><label>DESKRIPSI</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
-                '<div class="field" style="margin-bottom:0;"><label>DATE (klik untuk kalender)</label>' +
+                '<div class="field" style="margin-bottom:0;"><label>DATE (klik kolom untuk kalender)</label>' +
                   '<div class="date-row">' +
-                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" onclick="openDatePicker(' + idx + ')" oninput="updateField(' + idx + ',\'date\',this.value)">' +
-                    '<input type="date" id="datePick' + idx + '" class="hidden-date" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
+                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" oninput="updateField(' + idx + ',\'date\',this.value)">' +
+                    '<input type="date" id="datePick' + idx + '" class="date-overlay" title="Klik untuk pilih tanggal" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -427,15 +427,6 @@
     }
 
     function updateField(idx, key, val) { if (items[idx]) items[idx][key] = val; }
-
-    function openDatePicker(idx) {
-      var el = document.getElementById('datePick' + idx);
-      if (!el) return;
-      if (typeof el.showPicker === 'function') {
-        try { el.showPicker(); return; } catch (e) {}
-      }
-      try { el.focus(); el.click(); } catch (e) {}
-    }
 
     function setDate(idx, iso) { if (items[idx]) { items[idx].date = formatDDMMYYYY(iso); renderItems(); } }
 
