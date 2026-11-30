@@ -55,7 +55,7 @@ Aplikasi input laporan hasil kerjaan dengan foto, simpan ke Google Sheet baru, d
 5. Di `Code.gs`, pastikan konfigurasi sudah benar:
 
    ```js
-   var SPREADSHEET_ID = 'SPREADSHEET_ID'; // ganti dengan ID spreadsheet baru
+   var SPREADSHEET_ID = '127P8zHKf-vc6csQawKnxBVLaVBJPSDjKEXLw5vBTRm0'; // Spreadsheet tujuan
    var SHEET_NAME = 'Laporan';
    var FOLDER_ID = '1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ'; // folder foto & PDF
    ```

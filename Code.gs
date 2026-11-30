@@ -19,7 +19,7 @@
  * 7. Buka URL /exec di HP/browser untuk memakai PWA.
  */
 
-var SPREADSHEET_ID = 'SPREADSHEET_ID'; // GANTI dengan ID spreadsheet baru
+var SPREADSHEET_ID = '127P8zHKf-vc6csQawKnxBVLaVBJPSDjKEXLw5vBTRm0'; // Spreadsheet tujuan
 var SHEET_NAME = 'Laporan';
 var FOLDER_ID = '1B1oFNCMD41cWgm_-X_bbCDcy_cLok9AJ'; // Folder Drive untuk foto & PDF
 var HEADERS = ['Timestamp', 'ReportID', 'Tanggal', 'Customer', 'Project', 'No', 'FotoURL', 'FotoFileID', 'Keterangan', 'PDFURL', 'PDFFileID'];
