@@ -54,7 +54,7 @@ function doPost(e) {
 
     if (action === 'getProjects') return jsonResponse_(getProjects_());
     if (action === 'saveReport') return jsonResponse_(saveReport_(body.payload || body));
-    if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId)));
+    if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId), body.payload || body));
     if (action === 'ping') return jsonResponse_({ ok: true, message: 'pong' });
 
     return jsonResponse_({ ok: false, error: 'Action tidak dikenal: ' + action });
@@ -251,7 +251,9 @@ function saveReport_(payload) {
         photoFile.id
       ]);
     }
-    sheets.item.getRange(sheets.item.getLastRow() + 1, 1, rows.length, ITEM_HEADERS.length).setValues(rows);
+    var startRow = sheets.item.getLastRow() + 1;
+    sheets.item.getRange(startRow, 10, rows.length, 1).setNumberFormat('@');
+    sheets.item.getRange(startRow, 1, rows.length, ITEM_HEADERS.length).setValues(rows);
     updateProject_(sheets.project, projectId, nomorAwal + clean.length - 1, null, null, now);
 
     return { ok: true, projectId: projectId, itemsSaved: clean.length, totalItem: nomorAwal + clean.length - 1 };
@@ -263,7 +265,7 @@ function saveReport_(payload) {
 }
 
 // ───────────────────────── PDF akhir project ─────────────────────────
-function generateProjectPdf_(projectId) {
+function generateProjectPdf_(projectId, payload) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -277,8 +279,10 @@ function generateProjectPdf_(projectId) {
     var namaProject = String(p[1] || '').trim();
     var customer = String(p[2] || '').trim();
     var alamat = String(p[3] || '').trim();
-    var periodeMulai = String(p[9] || '').trim();
-    var periodeSelesai = String(p[10] || '').trim();
+    payload = payload || {};
+    var periodeMulai = String(payload.periodeMulai || p[9] || '').trim();
+    var periodeSelesai = String(payload.periodeSelesai || p[10] || periodeMulai).trim();
+    if (periodeMulai) sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai]]);
 
     var last = sheets.item.getLastRow();
     var rows = [];
@@ -305,7 +309,7 @@ function generateProjectPdf_(projectId) {
         judul: String(rows[j][6] || '').trim(),
         posisi: String(rows[j][7] || '').trim(),
         deskripsi: String(rows[j][8] || '').trim(),
-        date: String(rows[j][9] || '').trim(),
+        date: dateCellToString_(rows[j][9]),
         fotoDataUrl: fotoDataUrl
       });
     }
@@ -358,7 +362,6 @@ function buildProjectPdfHtml_(report) {
     '<section class="page cover">' +
       '<div class="cover-brand">PT. SHIBATAYA ENGINEERING</div>' +
       '<img class="cover-logo" src="' + LOGO_DATA_URL + '" alt="logo keselamatan">' +
-      '<div class="cover-slogan">Utamakan Keselamatan dan Kesehatan Kerja</div>' +
       '<div class="cover-title">REPORT PROJECT</div>' +
       '<div class="cover-project">' + escapeHtml_(report.namaProject) + '</div>' +
       '<div class="cover-meta">' +
@@ -416,7 +419,6 @@ function buildProjectPdfHtml_(report) {
       '.cover { text-align: center; }' +
       '.cover-brand { position: absolute; top: 38mm; left: 0; right: 0; font-size: 26px; font-weight: 700; color: #111827; letter-spacing: 1px; }' +
       '.cover-logo { position: absolute; top: 53mm; left: 50%; transform: translateX(-50%); width: 86mm; height: 86mm; object-fit: contain; }' +
-      '.cover-slogan { position: absolute; top: 140mm; left: 0; right: 0; font-size: 13px; color: #374151; }' +
       '.cover-title { position: absolute; top: 154mm; left: 0; right: 0; font-size: 24px; font-weight: 700; letter-spacing: 2px; }' +
       '.cover-project { position: absolute; top: 198mm; left: 12mm; right: 12mm; font-size: 22px; font-weight: 700; line-height: 1.3; }' +
       '.cover-meta { position: absolute; top: 230mm; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1.2; }' +
@@ -469,11 +471,13 @@ function formatPeriode_(dates) {
     if (dates[i].getTime() < min.getTime()) min = dates[i];
     if (dates[i].getTime() > max.getTime()) max = dates[i];
   }
-  function label(d) { return String(d.getDate()).padStart(2, '0') + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
   if (min.getFullYear() === max.getFullYear() && min.getMonth() === max.getMonth()) {
     return BULAN[min.getMonth()] + ' ' + min.getFullYear();
   }
-  return label(min) + ' s/d ' + label(max);
+  if (min.getFullYear() === max.getFullYear()) {
+    return BULAN[min.getMonth()] + '-' + BULAN[max.getMonth()] + ' ' + max.getFullYear();
+  }
+  return BULAN[min.getMonth()] + ' ' + min.getFullYear() + ' - ' + BULAN[max.getMonth()] + ' ' + max.getFullYear();
 }
 
 // ───────────────────────── Foto ─────────────────────────
@@ -491,6 +495,14 @@ function saveDataUrlToDrive_(dataUrl, baseName, folder) {
 }
 
 // ───────────────────────── Helper ─────────────────────────
+function dateCellToString_(value) {
+  if (value instanceof Date) {
+    var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    return Utilities.formatDate(value, tz, 'dd-MM-yyyy');
+  }
+  return String(value || '').trim();
+}
+
 function sanitizeFileName_(name) {
   return String(name || '')
     .replace(/[\\/:*?"<>|#\[\]]/g, ' ')

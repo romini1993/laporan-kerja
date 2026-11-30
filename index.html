@@ -96,7 +96,6 @@
     .field input[readonly] { background: var(--photo-bg); color: var(--muted); }
     .date-row { display: flex; gap: 6px; align-items: center; }
     .date-row input[type="text"] { flex: 1; min-width: 0; }
-    .date-row button { flex: 0 0 auto; height: 44px; }
     .hidden-date { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
@@ -372,10 +371,9 @@
                 '<div class="field"><label>JUDUL</label><input type="text" value="' + escapeHtml(it.judul) + '" oninput="updateField(' + idx + ',\'judul\',this.value)"></div>' +
                 '<div class="field"><label>POSISI</label><input type="text" value="' + escapeHtml(it.posisi) + '" oninput="updateField(' + idx + ',\'posisi\',this.value)"></div>' +
                 '<div class="field"><label>DESKRIPSI</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
-                '<div class="field" style="margin-bottom:0;"><label>DATE</label>' +
+                '<div class="field" style="margin-bottom:0;"><label>DATE (klik untuk kalender)</label>' +
                   '<div class="date-row">' +
-                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" oninput="updateField(' + idx + ',\'date\',this.value)">' +
-                    '<button type="button" class="btn btn-ghost btn-sm" onclick="openDatePicker(' + idx + ')" title="Pilih tanggal">📅</button>' +
+                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" onclick="openDatePicker(' + idx + ')" oninput="updateField(' + idx + ',\'date\',this.value)">' +
                     '<input type="date" id="datePick' + idx + '" class="hidden-date" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
                   '</div>' +
                 '</div>' +
@@ -544,7 +542,11 @@
       var btn = document.getElementById('pdfBtn');
       btn.disabled = true; btn.textContent = 'Membuat PDF...';
       setStatus('Menyusun cover + seluruh item project menjadi PDF...', 'info');
-      api('generateProjectPdf', { projectId: id }).then(function(res) {
+      api('generateProjectPdf', {
+        projectId: id,
+        periodeMulai: document.getElementById('periodeMulai').value,
+        periodeSelesai: document.getElementById('periodeSelesai').value
+      }).then(function(res) {
         btn.disabled = false; btn.textContent = 'Buat PDF Akhir';
         setStatus('PDF akhir selesai dibuat dan disimpan di Drive.', 'ok');
         showResult(res, true);
