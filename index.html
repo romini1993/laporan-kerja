@@ -280,6 +280,14 @@
       else document.getElementById(id).value = ym || '';
     }
 
+    function getPeriodValue(id) {
+      var picker = periodPickers[id];
+      if (picker && picker.selectedDates && picker.selectedDates[0]) {
+        return picker.formatDate(picker.selectedDates[0], 'Y-m');
+      }
+      return String((document.getElementById(id) || {}).value || '').trim();
+    }
+
     function currentMonthISO() {
       var d = new Date();
       return String(d.getFullYear()) + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -299,8 +307,8 @@
 
     function updatePeriodePreview() {
       var label = formatPeriodeLabel(
-        document.getElementById('periodeMulai').value,
-        document.getElementById('periodeSelesai').value
+        getPeriodValue('periodeMulai'),
+        getPeriodValue('periodeSelesai')
       );
       document.getElementById('periodePreview').textContent = label ? 'Tampilan di PDF: ' + label : '';
     }
@@ -590,8 +598,8 @@
         namaProject: document.getElementById('namaProject').value.trim(),
         customer: document.getElementById('customer').value.trim(),
         alamat: document.getElementById('alamat').value.trim(),
-        periodeMulai: document.getElementById('periodeMulai').value,
-        periodeSelesai: document.getElementById('periodeSelesai').value,
+        periodeMulai: getPeriodValue('periodeMulai'),
+        periodeSelesai: getPeriodValue('periodeSelesai'),
         items: items.map(function(it) {
           return {
             no: Number(it.no) || 0,
@@ -678,8 +686,8 @@
       setStatus('Menyusun cover + seluruh item project menjadi PDF...', 'info');
       api('generateProjectPdf', {
         projectId: id,
-        periodeMulai: document.getElementById('periodeMulai').value,
-        periodeSelesai: document.getElementById('periodeSelesai').value
+        periodeMulai: getPeriodValue('periodeMulai'),
+        periodeSelesai: getPeriodValue('periodeSelesai')
       }).then(function(res) {
         btn.disabled = false; btn.textContent = 'Buat PDF Akhir';
         setStatus('PDF akhir selesai dibuat dan disimpan di Drive.', 'ok');

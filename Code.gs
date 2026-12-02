@@ -482,9 +482,15 @@ function generateProjectPdf_(projectId, payload) {
     var customer = String(p[2] || '').trim();
     var alamat = String(p[3] || '').trim();
     payload = payload || {};
-    var periodeMulai = String(payload.periodeMulai || p[9] || '').trim();
-    var periodeSelesai = String(payload.periodeSelesai || p[10] || periodeMulai).trim();
-    if (periodeMulai) sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai]]);
+    var sheetMulai = String(p[9] || '').trim();
+    var sheetSelesai = String(p[10] || '').trim();
+    var payloadMulai = String(payload.periodeMulai || '').trim();
+    var payloadSelesai = String(payload.periodeSelesai || '').trim();
+    var periodeMulai = sheetMulai || payloadMulai;
+    var periodeSelesai = sheetSelesai || payloadSelesai || periodeMulai;
+    if (periodeMulai && (!sheetMulai || !sheetSelesai)) {
+      sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai]]);
+    }
 
     var last = sheets.item.getLastRow();
     var rows = [];
