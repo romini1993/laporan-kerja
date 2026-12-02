@@ -208,8 +208,8 @@
         <div class="field">
           <label>Periode Project</label>
           <div class="grid">
-            <div class="field"><label for="periodeMulai">Bulan Mulai</label><input type="text" id="periodeMulai" placeholder="Pilih bulan" readonly></div>
-            <div class="field"><label for="periodeSelesai">Bulan Selesai</label><input type="text" id="periodeSelesai" placeholder="Pilih bulan" readonly></div>
+            <div class="field"><label for="periodeMulai">Bulan Mulai</label><input type="text" id="periodeMulai" placeholder="Pilih bulan" readonly inputmode="none"></div>
+            <div class="field"><label for="periodeSelesai">Bulan Selesai</label><input type="text" id="periodeSelesai" placeholder="Pilih bulan" readonly inputmode="none"></div>
           </div>
           <div class="hint" id="periodePreview"></div>
         </div>
@@ -249,13 +249,27 @@
     var periodPickers = {};
 
     function initPeriodPickers() {
+      if (typeof flatpickr === 'undefined' || typeof monthSelectPlugin === 'undefined') {
+        ['periodeMulai', 'periodeSelesai'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) { el.removeAttribute('readonly'); el.removeAttribute('inputmode'); el.placeholder = 'YYYY-MM'; el.addEventListener('change', updatePeriodePreview); }
+        });
+        return;
+      }
       ['periodeMulai', 'periodeSelesai'].forEach(function(id) {
         if (periodPickers[id]) return;
-        periodPickers[id] = flatpickr('#' + id, {
-          plugins: [new monthSelectPlugin({ shorthand: false, dateFormat: 'Y-m', altFormat: 'm-Y', theme: 'light' })],
-          allowInput: false,
-          onChange: function() { updatePeriodePreview(); }
-        });
+        try {
+          periodPickers[id] = flatpickr('#' + id, {
+            plugins: [new monthSelectPlugin({ shorthand: false, dateFormat: 'Y-m', altFormat: 'm-Y', theme: 'light' })],
+            allowInput: false,
+            disableMobile: true,
+            onChange: function() { updatePeriodePreview(); }
+          });
+        } catch (e) {
+          console.warn('period picker init failed', e);
+          var el = document.getElementById(id);
+          if (el) { el.removeAttribute('readonly'); el.removeAttribute('inputmode'); el.placeholder = 'YYYY-MM'; }
+        }
       });
     }
 
@@ -337,6 +351,7 @@
 
     function loadProjects(keepId) {
       var select = document.getElementById('projectSelect');
+      setStatus('Memuat daftar project...', 'info');
       return api('getProjects').then(function(res) {
         projects = res.projects || [];
         select.innerHTML = '<option value="__NEW__">+ Buat project baru</option>';
@@ -346,8 +361,12 @@
           select.innerHTML += '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(label) + '</option>';
         }
         if (keepId) select.value = keepId;
+        clearStatus();
         onProjectChange();
-      }).catch(function(err) { setStatus('Gagal memuat project: ' + err.message, 'err'); });
+      }).catch(function(err) {
+        console.error('loadProjects failed', err);
+        setStatus('Gagal memuat project: ' + err.message, 'err');
+      });
     }
 
     function onProjectChange() {
@@ -417,18 +436,32 @@
     }
 
     function initRemarkPickers() {
+      if (typeof flatpickr === 'undefined') {
+        for (var j = 0; j < items.length; j++) {
+          var fallback = document.getElementById('dateText' + j);
+          if (fallback) { fallback.removeAttribute('readonly'); fallback.removeAttribute('inputmode'); fallback.addEventListener('input', function() { var idx = Number(this.id.replace('dateText', '')); if (items[idx]) items[idx].date = this.value.trim(); }); }
+        }
+        return;
+      }
       for (var i = 0; i < items.length; i++) {
         (function(idx) {
           var el = document.getElementById('dateText' + idx);
           if (!el || el._flatpickr) return;
-          flatpickr(el, {
-            dateFormat: 'd-m-Y',
-            allowInput: true,
-            disableMobile: true,
-            defaultDate: isoFromDDMMYYYY(items[idx].date),
-            onChange: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); },
-            onClose: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); }
-          });
+          try {
+            flatpickr(el, {
+              dateFormat: 'd-m-Y',
+              allowInput: false,
+              disableMobile: true,
+              clickOpens: true,
+              defaultDate: isoFromDDMMYYYY(items[idx].date),
+              onChange: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); },
+              onClose: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); }
+            });
+          } catch (e) {
+            console.warn('remark picker init failed', e);
+            el.removeAttribute('readonly');
+            el.removeAttribute('inputmode');
+          }
         })(i);
       }
     }
@@ -457,7 +490,7 @@
                 '<div class="field"><label>DESCRIPTION</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
                 '<div class="field" style="margin-bottom:0;"><label>REMARK (klik kolom untuk kalender)</label>' +
                   '<div class="date-row">' +
-                    '<input type="text" id="dateText' + idx + '" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY">' +
+                    '<input type="text" id="dateText' + idx + '" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" readonly inputmode="none">' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -655,12 +688,17 @@
     var savedTheme = '';
     try { savedTheme = localStorage.getItem('laporanTheme') || ''; } catch (e) {}
     applyTheme(savedTheme === 'dark');
-    initPeriodPickers();
-    setPeriodValue('periodeMulai', currentMonthISO());
-    setPeriodValue('periodeSelesai', currentMonthISO());
-    updatePeriodePreview();
-    items = [makeEmptyItem()];
-    renderItems();
+    try {
+      initPeriodPickers();
+      setPeriodValue('periodeMulai', currentMonthISO());
+      setPeriodValue('periodeSelesai', currentMonthISO());
+      updatePeriodePreview();
+      items = [makeEmptyItem()];
+      renderItems();
+    } catch (e) {
+      console.error('init error', e);
+      if (!items.length) { items = [makeEmptyItem()]; try { renderItems(); } catch (_) {} }
+    }
     loadProjects();
 
     if ('serviceWorker' in navigator) {
