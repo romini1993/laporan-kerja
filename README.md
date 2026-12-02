@@ -19,10 +19,11 @@ Input laporan project per item (foto + JUDUL + POSISI + DESKRIPSI + DATE), bisa 
    - DESKRIPSI
    - DATE (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
 4. Simpan item. Ulangi beberapa hari untuk project yang sama tanpa perlu menunggu PDF dulu.
-5. Saat project lama dipilih dari dropdown, semua item + fotonya otomatis tampil di bawah form untuk dicek ulang sebelum membuat PDF. Tiap kartu ada tombol **Edit Item** untuk mengubah JUDUL/POSISI/DESKRIPSI/DATE dan mengganti foto; tombol **Batal Edit** tersedia di form.
+5. Saat project lama dipilih dari dropdown, semua item tersimpan dimuat kembali ke form (foto, JUDUL, POSISI, DESKRIPSI, DATE). Kamu bisa edit langsung, ganti foto, hapus dari form, atau tambah item baru, lalu klik **Simpan Item ke Sheet**.
 6. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
-   - Halaman cover mengikuti ukuran/penempatan PDF contoh: PT. SHIBATAYA ENGINEERING di atas, logo keselamatan di tengah (tanpa tulisan slogan), REPORT PROJECT, nama project, lalu customer / alamat / periode rata tengah tanpa label.
-   - Halaman isi: 4 item per halaman, header hanya PT. SHIBATAYA ENGINEERING + customer/alamat (tanpa logo dan slogan).
+   - Halaman 1 (cover): logo PT Shibataya di atas, `PT. SHIBATAYA ENGINEERING`, logo keselamatan, `REPORT PROJECT`, nama project, customer/alamat/periode.
+   - Halaman 2: header + 3 item (gambar lebih besar).
+   - Halaman 3 dan seterusnya: 4 item per halaman tanpa header (gambar lebih besar).
    - PDF disimpan ke Drive dan otomatis didownload.
 
 ## Struktur Sheet
