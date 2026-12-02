@@ -1,6 +1,6 @@
 // Service worker sederhana. Untuk deployment Apps Script, pendaftaran SW bisa terbatas oleh scope.
 // File ini tetap disertakan agar struktur PWA lengkap.
-const CACHE_NAME = 'laporan-foto-kerja-v5';
+const CACHE_NAME = 'laporan-foto-kerja-v6';
 const ASSETS = ['./'];
 
 self.addEventListener('install', (event) => {

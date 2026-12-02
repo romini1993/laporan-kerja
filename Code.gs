@@ -58,6 +58,7 @@ function doPost(e) {
     if (action === 'updateReportItem') return jsonResponse_(updateReportItem_(body.payload || body));
     if (action === 'getProjectItems') return jsonResponse_(getProjectItems_(body.projectId || (body.payload && body.payload.projectId)));
     if (action === 'deleteProject') return jsonResponse_(deleteProject_(body.projectId || (body.payload && body.payload.projectId)));
+    if (action === 'deleteReportItem') return jsonResponse_(deleteReportItem_(body.payload || body));
     if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId), body.payload || body));
     if (action === 'ping') return jsonResponse_({ ok: true, message: 'pong' });
 
@@ -465,6 +466,59 @@ function deleteProject_(projectId) {
 
     sheets.project.deleteRow(rowProject);
     return { ok: true, projectId: projectId, deletedItems: itemRows.length };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteReportItem_(payload) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    payload = payload || {};
+    var projectId = String(payload.projectId || '').trim();
+    var no = Number(payload.no) || 0;
+    if (!projectId || projectId === '__NEW__') throw new Error('Project tidak valid.');
+    if (!no) throw new Error('Nomor item tidak valid.');
+
+    var sheets = getSheets_();
+    if (cariProjectRow_(sheets.project, projectId) < 0) throw new Error('Project tidak ditemukan.');
+
+    var last = sheets.item.getLastRow();
+    var row = -1;
+    var fileId = '';
+    if (last >= 2) {
+      var vals = sheets.item.getRange(2, 1, last - 1, ITEM_HEADERS.length).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        if (String(vals[i][1] || '').trim() === projectId && (Number(vals[i][5]) || 0) === no) {
+          row = i + 2;
+          fileId = String(vals[i][11] || '').trim();
+          break;
+        }
+      }
+    }
+    if (row < 0) throw new Error('Item #' + no + ' tidak ditemukan.');
+
+    if (fileId) {
+      try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) {}
+    }
+    sheets.item.deleteRow(row);
+
+    var totalProject = 0;
+    var last2 = sheets.item.getLastRow();
+    if (last2 >= 2) {
+      var idVals = sheets.item.getRange(2, 2, last2 - 1, 1).getValues();
+      for (var t = 0; t < idVals.length; t++) {
+        if (String(idVals[t][0] || '').trim() === projectId) totalProject++;
+      }
+    }
+    var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    var now = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+    updateProject_(sheets.project, projectId, totalProject, null, null, now);
+
+    return { ok: true, projectId: projectId, no: no, totalItem: totalProject };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   } finally {

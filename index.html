@@ -510,7 +510,7 @@
         return '' +
           '<div class="item">' +
             '<div class="item-head"><span class="badge">No ' + (it.no || (idx + 1)) + (it.no ? ' • tersimpan' : ' • baru') + '</span>' +
-              (items.length > 1 ? '<button type="button" class="btn btn-danger btn-sm" onclick="removeItem(' + idx + ')">Hapus dari form</button>' : '') +
+              ((items.length > 1 || it.no) ? '<button type="button" class="btn btn-danger btn-sm" onclick="removeItem(' + idx + ')">' + (it.no ? 'Hapus dari Sheet' : 'Hapus dari form') + '</button>' : '') +
             '</div>' +
             '<div class="item-body">' +
               '<div class="photo-box" onclick="this.querySelector(\'input[type=file]\').click()" title="Klik untuk pilih gambar">' +
@@ -551,7 +551,31 @@
       if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function removeItem(idx) { if (items.length > 1) { items.splice(idx, 1); renderItems(); } }
+    function removeItem(idx) {
+      var it = items[idx];
+      if (!it) return;
+      if (!it.no) {
+        if (items.length > 1) { items.splice(idx, 1); renderItems(); }
+        return;
+      }
+      var projectId = document.getElementById('projectSelect').value;
+      if (!projectId || projectId === '__NEW__') {
+        if (items.length > 1) { items.splice(idx, 1); renderItems(); }
+        return;
+      }
+      var ok = confirm('Hapus item #' + it.no + ' dari sheet?\n\nFoto item ini juga akan dipindahkan ke Sampah Drive. Tindakan ini tidak bisa dibatalkan.');
+      if (!ok) return;
+      setStatus('Menghapus item #' + it.no + '...', 'info');
+      api('deleteReportItem', { projectId: projectId, no: it.no }).then(function(res) {
+        items.splice(idx, 1);
+        if (!items.length) items = [makeEmptyItem()];
+        renderItems();
+        setStatus('Item #' + it.no + ' dihapus dari sheet.', 'ok');
+        loadProjects(projectId);
+      }).catch(function(err) {
+        setStatus('Gagal menghapus item: ' + err.message, 'err');
+      });
+    }
 
     function handleFile(ev, idx) {
       var file = ev.target.files && ev.target.files[0];
