@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0f172a">
   <title>Laporan</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
   <style>
@@ -369,6 +371,25 @@
       });
     }
 
+    function deleteProject() {
+      var id = document.getElementById('projectSelect').value;
+      if (!id || id === '__NEW__') return;
+      var p = null;
+      for (var i = 0; i < projects.length; i++) if (projects[i].id === id) p = projects[i];
+      var name = p ? (p.nama + ' — ' + p.customer) : id;
+      var ok = confirm('Hapus project "' + name + '"?\n\nSemua item laporan, foto di Drive, dan PDF project ini akan dipindahkan ke Sampah/terhapus dari sheet. Tindakan ini tidak bisa dibatalkan.');
+      if (!ok) return;
+      setStatus('Menghapus project...', 'info');
+      api('deleteProject', { projectId: id }).then(function(res) {
+        document.getElementById('projectSelect').value = '__NEW__';
+        return loadProjects('__NEW__').then(function() {
+          setStatus('Project dihapus. ' + (res.deletedItems || 0) + ' item dihapus.', 'ok');
+        });
+      }).catch(function(err) {
+        setStatus('Gagal menghapus project: ' + err.message, 'err');
+      });
+    }
+
     function onProjectChange() {
       var id = document.getElementById('projectSelect').value;
       var isNew = id === '__NEW__';
@@ -392,6 +413,7 @@
         '<span class="hint">Customer: ' + escapeHtml(p.customer) + '</span>';
       if (p.alamat) html += '<span class="hint">Alamat: ' + escapeHtml(p.alamat) + '</span>';
       if (p.pdfUrl) html += '<a href="' + escapeHtml(p.pdfUrl) + '" target="_blank" rel="noopener">PDF terakhir</a>';
+      html += '<button type="button" class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="deleteProject()">Hapus Project</button>';
       info.innerHTML = html;
       if (p.periodeMulai) setPeriodValue('periodeMulai', p.periodeMulai);
       if (p.periodeSelesai) setPeriodValue('periodeSelesai', p.periodeSelesai);

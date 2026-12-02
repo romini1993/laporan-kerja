@@ -57,6 +57,7 @@ function doPost(e) {
     if (action === 'saveReport') return jsonResponse_(saveReport_(body.payload || body));
     if (action === 'updateReportItem') return jsonResponse_(updateReportItem_(body.payload || body));
     if (action === 'getProjectItems') return jsonResponse_(getProjectItems_(body.projectId || (body.payload && body.payload.projectId)));
+    if (action === 'deleteProject') return jsonResponse_(deleteProject_(body.projectId || (body.payload && body.payload.projectId)));
     if (action === 'generateProjectPdf') return jsonResponse_(generateProjectPdf_(body.projectId || (body.payload && body.payload.projectId), body.payload || body));
     if (action === 'ping') return jsonResponse_({ ok: true, message: 'pong' });
 
@@ -411,6 +412,52 @@ function getProjectItems_(projectId) {
     return { ok: true, projectId: projectId, total: items.length, items: items };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function deleteProject_(projectId) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    projectId = String(projectId || '').trim();
+    if (!projectId || projectId === '__NEW__') throw new Error('Pilih project yang ingin dihapus.');
+
+    var sheets = getSheets_();
+    var rowProject = cariProjectRow_(sheets.project, projectId);
+    if (rowProject < 0) throw new Error('Project tidak ditemukan.');
+
+    var projectVals = sheets.project.getRange(rowProject, 1, 1, PROJECT_HEADERS.length).getValues()[0];
+    var pdfFileId = String(projectVals[8] || '').trim();
+
+    var itemRows = [];
+    var last = sheets.item.getLastRow();
+    if (last >= 2) {
+      var vals = sheets.item.getRange(2, 1, last - 1, ITEM_HEADERS.length).getValues();
+      for (var i = 0; i < vals.length; i++) {
+        if (String(vals[i][1] || '').trim() === projectId) {
+          var fileId = String(vals[i][11] || '').trim();
+          if (fileId) {
+            try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) {}
+          }
+          itemRows.push(i + 2);
+        }
+      }
+    }
+
+    for (var r = itemRows.length - 1; r >= 0; r--) {
+      sheets.item.deleteRow(itemRows[r]);
+    }
+
+    if (pdfFileId) {
+      try { DriveApp.getFileById(pdfFileId).setTrashed(true); } catch (e) {}
+    }
+
+    sheets.project.deleteRow(rowProject);
+    return { ok: true, projectId: projectId, deletedItems: itemRows.length };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  } finally {
+    lock.releaseLock();
   }
 }
 
