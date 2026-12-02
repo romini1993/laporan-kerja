@@ -135,8 +135,8 @@ function getProjects_() {
         total: Number(vals[i][6]) || 0,
         pdfUrl: String(vals[i][7] || '').trim(),
         pdfFileId: String(vals[i][8] || '').trim(),
-        periodeMulai: String(vals[i][9] || '').trim(),
-        periodeSelesai: String(vals[i][10] || '').trim()
+        periodeMulai: monthCellToString_(vals[i][9]),
+        periodeSelesai: monthCellToString_(vals[i][10])
       });
     }
   }
@@ -156,6 +156,9 @@ function cariProjectRow_(sheet, id) {
 function buatProject_(sheet, nama, customer, alamat, now, periodeMulai, periodeSelesai) {
   var id = 'PRJ-' + Utilities.getUuid().slice(0, 8).toUpperCase();
   sheet.appendRow([id, nama, customer, alamat, now, now, 0, '', '', periodeMulai || '', periodeSelesai || periodeMulai || '']);
+  var row = sheet.getLastRow();
+  sheet.getRange(row, 10, 1, 2).setNumberFormat('@');
+  sheet.getRange(row, 10, 1, 2).setValues([[periodeMulai || '', periodeSelesai || periodeMulai || '']]);
   return id;
 }
 
@@ -202,10 +205,13 @@ function saveReport_(payload) {
       alamat = String(payload.alamat || dataProject[3] || '').trim();
       if (!nama) throw new Error('Nama project wajib diisi.');
       if (!customer) throw new Error('Customer wajib diisi.');
-      if (!periodeMulai) periodeMulai = String(dataProject[9] || '').trim();
-      if (!periodeSelesai) periodeSelesai = String(dataProject[10] || '').trim();
+      if (!periodeMulai) periodeMulai = monthCellToString_(dataProject[9]);
+      if (!periodeSelesai) periodeSelesai = monthCellToString_(dataProject[10]);
       sheets.project.getRange(rowProject, 2, 1, 3).setValues([[nama, customer, alamat]]);
-      if (periodeMulai) sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai || periodeMulai]]);
+      if (periodeMulai) {
+        sheets.project.getRange(rowProject, 10, 1, 2).setNumberFormat('@');
+        sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai || periodeMulai]]);
+      }
     }
 
     var clean = [];
@@ -482,13 +488,14 @@ function generateProjectPdf_(projectId, payload) {
     var customer = String(p[2] || '').trim();
     var alamat = String(p[3] || '').trim();
     payload = payload || {};
-    var sheetMulai = String(p[9] || '').trim();
-    var sheetSelesai = String(p[10] || '').trim();
+    var sheetMulai = monthCellToString_(p[9]);
+    var sheetSelesai = monthCellToString_(p[10]);
     var payloadMulai = String(payload.periodeMulai || '').trim();
     var payloadSelesai = String(payload.periodeSelesai || '').trim();
     var periodeMulai = sheetMulai || payloadMulai;
     var periodeSelesai = sheetSelesai || payloadSelesai || periodeMulai;
     if (periodeMulai && (!sheetMulai || !sheetSelesai)) {
+      sheets.project.getRange(rowProject, 10, 1, 2).setNumberFormat('@');
       sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai]]);
     }
 
@@ -747,6 +754,22 @@ function dateCellToString_(value) {
     return Utilities.formatDate(value, tz, 'dd-MM-yyyy');
   }
   return String(value || '').trim();
+}
+
+function monthCellToString_(value) {
+  if (value instanceof Date) {
+    var tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    return Utilities.formatDate(value, tz, 'yyyy-MM');
+  }
+  var s = String(value || '').trim();
+  var m = s.match(/^(\d{4})-(\d{2})$/);
+  if (m) return m[1] + '-' + m[2];
+  var parsed = new Date(s);
+  if (!isNaN(parsed.getTime()) && /GMT|[A-Za-z]{3}\s+[A-Za-z]{3}/.test(s)) {
+    var tz2 = Session.getScriptTimeZone() || 'Asia/Jakarta';
+    return Utilities.formatDate(parsed, tz2, 'yyyy-MM');
+  }
+  return s;
 }
 
 function sanitizeFileName_(name) {
