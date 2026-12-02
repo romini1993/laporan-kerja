@@ -393,12 +393,15 @@
     function onProjectChange() {
       var id = document.getElementById('projectSelect').value;
       var isNew = id === '__NEW__';
-      document.getElementById('newProjectFields').style.display = isNew ? 'block' : 'none';
+      document.getElementById('newProjectFields').style.display = 'block';
       var info = document.getElementById('projectInfo');
       var preview = document.getElementById('projectPreview');
       if (isNew) {
         info.innerHTML = '';
         preview.innerHTML = '';
+        document.getElementById('namaProject').value = '';
+        document.getElementById('customer').value = '';
+        document.getElementById('alamat').value = '';
         setPeriodValue('periodeMulai', currentMonthISO());
         setPeriodValue('periodeSelesai', currentMonthISO());
         updatePeriodePreview();
@@ -409,9 +412,10 @@
       var p = null;
       for (var i = 0; i < projects.length; i++) if (projects[i].id === id) p = projects[i];
       if (!p) { info.innerHTML = ''; return; }
-      var html = '<span class="badge">' + p.total + ' item</span>' +
-        '<span class="hint">Customer: ' + escapeHtml(p.customer) + '</span>';
-      if (p.alamat) html += '<span class="hint">Alamat: ' + escapeHtml(p.alamat) + '</span>';
+      document.getElementById('namaProject').value = p.nama || '';
+      document.getElementById('customer').value = p.customer || '';
+      document.getElementById('alamat').value = p.alamat || '';
+      var html = '<span class="badge">' + p.total + ' item</span>';
       if (p.pdfUrl) html += '<a href="' + escapeHtml(p.pdfUrl) + '" target="_blank" rel="noopener">PDF terakhir</a>';
       html += '<button type="button" class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="deleteProject()">Hapus Project</button>';
       info.innerHTML = html;

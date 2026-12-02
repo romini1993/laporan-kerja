@@ -197,9 +197,14 @@ function saveReport_(payload) {
       var rowProject = cariProjectRow_(sheets.project, projectId);
       if (rowProject < 0) throw new Error('Project tidak ditemukan. Refresh halaman dan pilih project lagi.');
       var dataProject = sheets.project.getRange(rowProject, 1, 1, PROJECT_HEADERS.length).getValues()[0];
-      nama = String(dataProject[1] || '').trim();
-      customer = String(dataProject[2] || '').trim();
-      alamat = String(dataProject[3] || '').trim();
+      nama = String(payload.namaProject || dataProject[1] || '').trim();
+      customer = String(payload.customer || dataProject[2] || '').trim();
+      alamat = String(payload.alamat || dataProject[3] || '').trim();
+      if (!nama) throw new Error('Nama project wajib diisi.');
+      if (!customer) throw new Error('Customer wajib diisi.');
+      if (!periodeMulai) periodeMulai = String(dataProject[9] || '').trim();
+      if (!periodeSelesai) periodeSelesai = String(dataProject[10] || '').trim();
+      sheets.project.getRange(rowProject, 2, 1, 3).setValues([[nama, customer, alamat]]);
       if (periodeMulai) sheets.project.getRange(rowProject, 10, 1, 2).setValues([[periodeMulai, periodeSelesai || periodeMulai]]);
     }
 
