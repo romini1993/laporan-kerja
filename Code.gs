@@ -586,11 +586,11 @@ function buildProjectPdfHtml_(report) {
       '.cover-title { position: absolute; top: 154mm; left: 0; right: 0; font-size: 24px; font-weight: 700; letter-spacing: 2px; }' +
       '.cover-project { position: absolute; top: 198mm; left: 12mm; right: 12mm; font-size: 22px; font-weight: 700; line-height: 1.3; }' +
       '.cover-meta { position: absolute; top: 226mm; left: 12mm; right: 12mm; text-align: center; line-height: 1.25; }' +
-      '.cover-meta div { margin-bottom: 12mm; line-height: 1.35; }' +
-      '.cover-customer { font-size: 22px; font-weight: 700; }' +
-      '.cover-address { font-size: 14px; color: #374151; }' +
+      '.cover-meta div { margin-bottom: 10mm; line-height: 1.35; }' +
+      '.cover-customer { font-size: 22px; font-weight: 700; margin-bottom: 2mm !important; }' +
+      '.cover-address { font-size: 14px; color: #374151; margin-bottom: 10mm !important; }' +
       '.cover-period { font-size: 20px; }' +
-      '.content { padding: 10mm 12mm; }' +
+      '.content { padding: 8mm 10mm; }' +
       '.doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f4e79; padding-bottom: 6px; margin-bottom: 8px; }' +
       '.doc-left { display: flex; flex-direction: column; gap: 3px; }' +
       '.brand-name { font-size: 14px; font-weight: 700; color: #1f4e79; }' +
@@ -611,21 +611,21 @@ function buildProjectPdfHtml_(report) {
       '.card-fields .fcolon { width: 8px; }' +
       '.card-fields .fvalue { word-break: break-word; white-space: normal; }' +
       '.card-fields .f-short { height: 7mm; }' +
-      '.card-fields .f-desc { height: 14mm; }' +
-      '.first-content .doc-header { min-height: 58mm; padding-bottom: 8px; margin-bottom: 8px; align-items: center; }' +
+      '.card-fields .f-desc { height: 28mm; }' +
+      '.first-content .doc-header { min-height: 52mm; padding-bottom: 8px; margin-bottom: 6px; align-items: center; }' +
       '.first-content .brand-name { font-size: 20px; }' +
       '.first-content .doc-report { font-size: 20px; }' +
       '.first-content .doc-customer { font-size: 14px; }' +
       '.first-content .doc-address { font-size: 11px; max-width: 320px; }' +
-      '.first-content .card { min-height: 64mm; }' +
-      '.first-content .card-photo { width: 88mm; }' +
-      '.first-content .card-photo img { width: 86mm; max-height: 57mm; }' +
-      '.first-content .no-photo { width: 86mm; height: 48mm; }' +
+      '.first-content .card { min-height: 68mm; }' +
+      '.first-content .card-photo { width: 82mm; }' +
+      '.first-content .card-photo img { width: 80mm; max-height: 61mm; }' +
+      '.first-content .no-photo { width: 80mm; height: 50mm; }' +
       '.first-content .card-fields td { font-size: 11px; }' +
       '.rest-content .card { min-height: 64mm; }' +
-      '.rest-content .card-photo { width: 88mm; }' +
-      '.rest-content .card-photo img { width: 86mm; max-height: 57mm; }' +
-      '.rest-content .no-photo { width: 86mm; height: 48mm; }' +
+      '.rest-content .card-photo { width: 82mm; }' +
+      '.rest-content .card-photo img { width: 80mm; max-height: 57mm; }' +
+      '.rest-content .no-photo { width: 80mm; height: 48mm; }' +
     '</style></head><body>' + coverHtml + pagesHtml + '</body></html>';
 }
 

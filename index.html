@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#0f172a">
   <title>Laporan</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/style.css">
   <style>
     :root {
       --bg: #f1f5f9;
@@ -96,7 +98,7 @@
     .field input[readonly] { background: var(--photo-bg); color: var(--muted); }
     .date-row { position: relative; display: flex; gap: 6px; align-items: center; }
     .date-row input[type="text"] { flex: 1; min-width: 0; }
-    .date-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .flatpickr-input[readonly] { cursor: pointer; background: var(--input-bg); }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 12px; }
     .section-title h2 { margin: 0; font-size: 18px; }
@@ -206,8 +208,8 @@
         <div class="field">
           <label>Periode Project</label>
           <div class="grid">
-            <div class="field"><label for="periodeMulai">Bulan Mulai</label><input type="month" id="periodeMulai" onchange="updatePeriodePreview()"></div>
-            <div class="field"><label for="periodeSelesai">Bulan Selesai</label><input type="month" id="periodeSelesai" onchange="updatePeriodePreview()"></div>
+            <div class="field"><label for="periodeMulai">Bulan Mulai</label><input type="text" id="periodeMulai" placeholder="Pilih bulan" readonly></div>
+            <div class="field"><label for="periodeSelesai">Bulan Selesai</label><input type="text" id="periodeSelesai" placeholder="Pilih bulan" readonly></div>
           </div>
           <div class="hint" id="periodePreview"></div>
         </div>
@@ -236,12 +238,31 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/monthSelect/index.js"></script>
   <script>
     var API_URL = 'https://script.google.com/macros/s/AKfycbxr1LTvygWmlPh--hSET8VoINPr0aH8OUGff2lAEkiGS8ncMpgBar3a0HMzkH75X3NV/exec';
     var MAX_ITEMS = 200;
     var BULAN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
     var projects = [];
     var items = [];
+    var periodPickers = {};
+
+    function initPeriodPickers() {
+      ['periodeMulai', 'periodeSelesai'].forEach(function(id) {
+        if (periodPickers[id]) return;
+        periodPickers[id] = flatpickr('#' + id, {
+          plugins: [new monthSelectPlugin({ shorthand: false, dateFormat: 'Y-m', altFormat: 'm-Y', theme: 'light' })],
+          allowInput: false,
+          onChange: function() { updatePeriodePreview(); }
+        });
+      });
+    }
+
+    function setPeriodValue(id, ym) {
+      if (periodPickers[id]) periodPickers[id].setDate(ym, false, 'Y-m');
+      else document.getElementById(id).value = ym || '';
+    }
 
     function currentMonthISO() {
       var d = new Date();
@@ -338,8 +359,8 @@
       if (isNew) {
         info.innerHTML = '';
         preview.innerHTML = '';
-        document.getElementById('periodeMulai').value = currentMonthISO();
-        document.getElementById('periodeSelesai').value = currentMonthISO();
+        setPeriodValue('periodeMulai', currentMonthISO());
+        setPeriodValue('periodeSelesai', currentMonthISO());
         updatePeriodePreview();
         items = [makeEmptyItem()];
         renderItems();
@@ -353,8 +374,8 @@
       if (p.alamat) html += '<span class="hint">Alamat: ' + escapeHtml(p.alamat) + '</span>';
       if (p.pdfUrl) html += '<a href="' + escapeHtml(p.pdfUrl) + '" target="_blank" rel="noopener">PDF terakhir</a>';
       info.innerHTML = html;
-      if (p.periodeMulai) document.getElementById('periodeMulai').value = p.periodeMulai;
-      if (p.periodeSelesai) document.getElementById('periodeSelesai').value = p.periodeSelesai;
+      if (p.periodeMulai) setPeriodValue('periodeMulai', p.periodeMulai);
+      if (p.periodeSelesai) setPeriodValue('periodeSelesai', p.periodeSelesai);
       updatePeriodePreview();
       loadProjectIntoForm(id);
     }
@@ -395,6 +416,23 @@
       return { no: 0, fotoDataUrl: '', fotoUrl: '', fotoName: '', judul: '', posisi: '', deskripsi: '', date: formatDDMMYYYY(todayISO()) };
     }
 
+    function initRemarkPickers() {
+      for (var i = 0; i < items.length; i++) {
+        (function(idx) {
+          var el = document.getElementById('dateText' + idx);
+          if (!el || el._flatpickr) return;
+          flatpickr(el, {
+            dateFormat: 'd-m-Y',
+            allowInput: true,
+            disableMobile: true,
+            defaultDate: isoFromDDMMYYYY(items[idx].date),
+            onChange: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); },
+            onClose: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); }
+          });
+        })(i);
+      }
+    }
+
     function renderItems() {
       var container = document.getElementById('items');
       container.innerHTML = items.map(function(it, idx) {
@@ -419,14 +457,14 @@
                 '<div class="field"><label>DESCRIPTION</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
                 '<div class="field" style="margin-bottom:0;"><label>REMARK (klik kolom untuk kalender)</label>' +
                   '<div class="date-row">' +
-                    '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" oninput="updateField(' + idx + ',\'date\',this.value)">' +
-                    '<input type="date" id="datePick' + idx + '" class="date-overlay" title="Klik untuk pilih tanggal" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
+                    '<input type="text" id="dateText' + idx + '" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY">' +
                   '</div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
           '</div>';
       }).join('');
+      initRemarkPickers();
     }
 
     function isoFromDDMMYYYY(s) {
@@ -617,8 +655,9 @@
     var savedTheme = '';
     try { savedTheme = localStorage.getItem('laporanTheme') || ''; } catch (e) {}
     applyTheme(savedTheme === 'dark');
-    document.getElementById('periodeMulai').value = currentMonthISO();
-    document.getElementById('periodeSelesai').value = currentMonthISO();
+    initPeriodPickers();
+    setPeriodValue('periodeMulai', currentMonthISO());
+    setPeriodValue('periodeSelesai', currentMonthISO());
     updatePeriodePreview();
     items = [makeEmptyItem()];
     renderItems();
