@@ -556,6 +556,7 @@ function buildProjectPdfHtml_(report) {
     var headerHtml = page.header ? (
       '<div class="doc-header">' +
         '<div class="doc-left">' +
+          (COMPANY_LOGO_DATA_URL ? '<img class="doc-logo" src="' + COMPANY_LOGO_DATA_URL + '" alt="logo PT Shibataya">' : '') +
           '<div class="brand-name">PT. SHIBATAYA ENGINEERING</div>' +
         '</div>' +
         '<div class="doc-right">' +
@@ -592,7 +593,8 @@ function buildProjectPdfHtml_(report) {
       '.cover-period { font-size: 20px; }' +
       '.content { padding: 8mm 10mm; }' +
       '.doc-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1f4e79; padding-bottom: 6px; margin-bottom: 8px; }' +
-      '.doc-left { display: flex; flex-direction: column; gap: 3px; }' +
+      '.doc-left { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }' +
+      '.doc-logo { width: 18mm; height: auto; object-fit: contain; }' +
       '.brand-name { font-size: 14px; font-weight: 700; color: #1f4e79; }' +
       '.doc-right { text-align: right; }' +
       '.doc-report { font-size: 14px; font-weight: 700; letter-spacing: 1px; }' +
@@ -613,6 +615,7 @@ function buildProjectPdfHtml_(report) {
       '.card-fields .f-short { height: 7mm; }' +
       '.card-fields .f-desc { height: 28mm; }' +
       '.first-content .doc-header { min-height: 52mm; padding-bottom: 8px; margin-bottom: 6px; align-items: center; }' +
+      '.first-content .doc-logo { width: 24mm; }' +
       '.first-content .brand-name { font-size: 20px; }' +
       '.first-content .doc-report { font-size: 20px; }' +
       '.first-content .doc-customer { font-size: 14px; }' +
