@@ -14,16 +14,16 @@ Input laporan project per item (foto + JUDUL + POSISI + DESKRIPSI + DATE), bisa 
 2. Tentukan **Periode Project** di bawah alamat customer. Pilih bulan mulai dan bulan selesai (default: bulan berjalan). Bisa satu bulan atau rentang, misal `JANUARI-MARET 2026`.
 3. Klik **+ Tambah Item** seperlunya (maksimal 200 item per submit). Tiap item berisi:
    - Foto dari HP (dikompres otomatis)
-   - JUDUL
-   - POSISI
-   - DESKRIPSI
-   - DATE (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
+   - WORKS
+   - POSITION
+   - DESCRIPTION
+   - REMARK (DD-MM-YYYY, bisa diketik langsung atau diklik lewat tombol kalender; default hari ini)
 4. Simpan item. Ulangi beberapa hari untuk project yang sama tanpa perlu menunggu PDF dulu.
-5. Saat project lama dipilih dari dropdown, semua item tersimpan dimuat kembali ke form (foto, JUDUL, POSISI, DESKRIPSI, DATE). Kamu bisa edit langsung, ganti foto, hapus dari form, atau tambah item baru, lalu klik **Simpan Item ke Sheet**.
+5. Saat project lama dipilih dari dropdown, semua item tersimpan dimuat kembali ke form (foto, WORKS, POSITION, DESCRIPTION, REMARK). Kamu bisa edit langsung, ganti foto, hapus dari form, atau tambah item baru, lalu klik **Simpan Item ke Sheet**.
 6. Klik **Buat PDF Akhir** untuk menyusun seluruh item project:
    - Halaman 1 (cover): logo PT Shibataya di atas, `PT. SHIBATAYA ENGINEERING`, logo keselamatan, `REPORT PROJECT`, nama project, customer/alamat/periode.
-   - Halaman 2: header + 3 item (gambar lebih besar).
-   - Halaman 3 dan seterusnya: 4 item per halaman tanpa header (gambar lebih besar).
+   - Halaman 2: header + 3 item (4 slot, header mengambil 1/4 ruang dengan font lebih besar).
+   - Halaman 3 dan seterusnya: 4 item per halaman tanpa header.
    - PDF disimpan ke Drive dan otomatis didownload.
 
 ## Struktur Sheet

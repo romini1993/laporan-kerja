@@ -6,7 +6,7 @@
  *
  * Alur:
  * - 1 project bisa diisi bertahap (cicil) beberapa hari, maksimal 4 item per submit.
- * - Tiap item: foto + JUDUL + POSISI + DESKRIPSI + DATE (DD-MM-YYYY).
+ * - Tiap item: foto + WORKS + POSITION + DESCRIPTION + REMARK (DD-MM-YYYY).
  * - Tombol "Buat PDF Akhir" menyusun semua item project menjadi PDF:
  *   cover + halaman isi (4 item per halaman) dengan header tetap
  *   logo, PT. SHIBATAYA ENGINEERING, dan "Utamakan Keselamatan dan Kesehatan Kerja".
@@ -26,7 +26,7 @@ var LOGO_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAb8AAAG/CAIAA
 
 
 var PROJECT_HEADERS = ['ProjectID', 'Nama Project', 'Customer', 'Alamat Customer', 'Dibuat', 'Update Terakhir', 'Total Item', 'PDF URL', 'PDF FileID', 'Periode Mulai', 'Periode Selesai'];
-var ITEM_HEADERS = ['Timestamp', 'ProjectID', 'Nama Project', 'Customer', 'Alamat Customer', 'No', 'JUDUL', 'POSISI', 'DESKRIPSI', 'DATE', 'FotoURL', 'FotoFileID'];
+var ITEM_HEADERS = ['Timestamp', 'ProjectID', 'Nama Project', 'Customer', 'Alamat Customer', 'No', 'WORKS', 'POSITION', 'DESCRIPTION', 'REMARK', 'FotoURL', 'FotoFileID'];
 
 var BULAN = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
 
@@ -213,14 +213,14 @@ function saveReport_(payload) {
       var foto = String(it.fotoDataUrl || '').trim();
       var fotoUrl = String(it.fotoUrl || '').trim();
       if (!no && !judul && !posisi && !deskripsi && !tanggal && !foto && !fotoUrl) continue;
-      if (!judul) throw new Error('JUDUL item #' + (i + 1) + ' wajib diisi.');
-      if (!posisi) throw new Error('POSISI item #' + (i + 1) + ' wajib diisi.');
-      if (!deskripsi) throw new Error('DESKRIPSI item #' + (i + 1) + ' wajib diisi.');
-      if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('DATE item #' + (i + 1) + ' harus DD-MM-YYYY.');
+      if (!judul) throw new Error('WORKS item #' + (i + 1) + ' wajib diisi.');
+      if (!posisi) throw new Error('POSITION item #' + (i + 1) + ' wajib diisi.');
+      if (!deskripsi) throw new Error('DESCRIPTION item #' + (i + 1) + ' wajib diisi.');
+      if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('REMARK item #' + (i + 1) + ' harus DD-MM-YYYY.');
       if (!no && !foto) throw new Error('Foto item #' + (i + 1) + ' belum dipilih.');
       clean.push({ no: no, judul: judul, posisi: posisi, deskripsi: deskripsi, date: tanggal, fotoDataUrl: foto, fotoUrl: fotoUrl });
     }
-    if (!clean.length) throw new Error('Minimal 1 item (foto + JUDUL + POSISI + DESKRIPSI + DATE) harus diisi.');
+    if (!clean.length) throw new Error('Minimal 1 item (foto + WORKS + POSITION + DESCRIPTION + REMARK) harus diisi.');
     if (clean.length > 200) throw new Error('Maksimal 200 item per submit (batas aman ukuran request).');
 
     var lastItem = sheets.item.getLastRow();
@@ -331,10 +331,10 @@ function updateReportItem_(payload) {
     var deskripsi = String(payload.deskripsi || '').trim();
     var tanggal = String(payload.date || '').trim();
     var fotoDataUrl = String(payload.fotoDataUrl || '').trim();
-    if (!judul) throw new Error('JUDUL wajib diisi.');
-    if (!posisi) throw new Error('POSISI wajib diisi.');
-    if (!deskripsi) throw new Error('DESKRIPSI wajib diisi.');
-    if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('DATE harus DD-MM-YYYY.');
+    if (!judul) throw new Error('WORKS wajib diisi.');
+    if (!posisi) throw new Error('POSITION wajib diisi.');
+    if (!deskripsi) throw new Error('DESCRIPTION wajib diisi.');
+    if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('REMARK harus DD-MM-YYYY.');
 
     var sheets = getSheets_();
     if (cariProjectRow_(sheets.project, projectId) < 0) throw new Error('Project tidak ditemukan.');
@@ -545,10 +545,10 @@ function buildProjectPdfHtml_(report) {
           '</div>' +
           '<div class="card-fields">' +
             '<table>' +
-              '<tr><td class="flabel">JUDUL</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.judul).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">POSISI</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.posisi).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">DESKRIPSI</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.deskripsi).replace(/\n/g, '<br>') + '</td></tr>' +
-              '<tr><td class="flabel">DATE</td><td class="fcolon">:</td><td class="fvalue">' + escapeHtml_(it.date) + '</td></tr>' +
+              '<tr><td class="flabel">WORKS</td><td class="fcolon">:</td><td class="fvalue f-short">' + escapeHtml_(it.judul).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">POSITION</td><td class="fcolon">:</td><td class="fvalue f-short">' + escapeHtml_(it.posisi).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">DESCRIPTION</td><td class="fcolon">:</td><td class="fvalue f-desc">' + escapeHtml_(it.deskripsi).replace(/\n/g, '<br>') + '</td></tr>' +
+              '<tr><td class="flabel">REMARK</td><td class="fcolon">:</td><td class="fvalue f-short">' + escapeHtml_(it.date) + '</td></tr>' +
             '</table>' +
           '</div>' +
         '</div>';
@@ -607,17 +607,25 @@ function buildProjectPdfHtml_(report) {
       '.card-fields { flex: 1; min-width: 0; }' +
       '.card-fields table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
       '.card-fields td { padding: 3px 2px; vertical-align: top; font-size: 10px; line-height: 1.35; word-wrap: break-word; border-bottom: 1px solid #f1f5f9; }' +
-      '.card-fields .flabel { width: 64px; font-weight: 700; color: #1f4e79; }' +
+      '.card-fields .flabel { width: 76px; font-weight: 700; color: #1f4e79; }' +
       '.card-fields .fcolon { width: 8px; }' +
       '.card-fields .fvalue { word-break: break-word; white-space: normal; }' +
-      '.first-content .card { min-height: 79mm; }' +
-      '.first-content .card-photo { width: 92mm; }' +
-      '.first-content .card-photo img { width: 90mm; max-height: 72mm; }' +
-      '.first-content .no-photo { width: 90mm; height: 60mm; }' +
+      '.card-fields .f-short { height: 7mm; }' +
+      '.card-fields .f-desc { height: 14mm; }' +
+      '.first-content .doc-header { min-height: 58mm; padding-bottom: 8px; margin-bottom: 8px; align-items: center; }' +
+      '.first-content .brand-name { font-size: 20px; }' +
+      '.first-content .doc-report { font-size: 20px; }' +
+      '.first-content .doc-customer { font-size: 14px; }' +
+      '.first-content .doc-address { font-size: 11px; max-width: 320px; }' +
+      '.first-content .card { min-height: 64mm; }' +
+      '.first-content .card-photo { width: 88mm; }' +
+      '.first-content .card-photo img { width: 86mm; max-height: 57mm; }' +
+      '.first-content .no-photo { width: 86mm; height: 48mm; }' +
+      '.first-content .card-fields td { font-size: 11px; }' +
       '.rest-content .card { min-height: 64mm; }' +
       '.rest-content .card-photo { width: 88mm; }' +
       '.rest-content .card-photo img { width: 86mm; max-height: 57mm; }' +
-      '.rest-content .no-photo { width: 86mm; height: 50mm; }' +
+      '.rest-content .no-photo { width: 86mm; height: 48mm; }' +
     '</style></head><body>' + coverHtml + pagesHtml + '</body></html>';
 }
 

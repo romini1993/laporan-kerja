@@ -220,7 +220,7 @@
       <div class="section-title">
         <div>
           <h2>Item Laporan</h2>
-          <div class="hint">Tiap item: foto + JUDUL + POSISI + DESKRIPSI + DATE (DD-MM-YYYY).</div>
+          <div class="hint">Tiap item: foto + WORKS + POSITION + DESCRIPTION + REMARK (DD-MM-YYYY).</div>
         </div>
       </div>
       <div id="items"></div>
@@ -414,10 +414,10 @@
                 '<div class="hint" style="margin-top:6px;">' + escapeHtml(it.fotoName || 'Ambil dari file HP') + '</div>' +
               '</div>' +
               '<div>' +
-                '<div class="field"><label>JUDUL</label><input type="text" value="' + escapeHtml(it.judul) + '" oninput="updateField(' + idx + ',\'judul\',this.value)"></div>' +
-                '<div class="field"><label>POSISI</label><input type="text" value="' + escapeHtml(it.posisi) + '" oninput="updateField(' + idx + ',\'posisi\',this.value)"></div>' +
-                '<div class="field"><label>DESKRIPSI</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
-                '<div class="field" style="margin-bottom:0;"><label>DATE (klik kolom untuk kalender)</label>' +
+                '<div class="field"><label>WORKS</label><input type="text" value="' + escapeHtml(it.judul) + '" oninput="updateField(' + idx + ',\'judul\',this.value)"></div>' +
+                '<div class="field"><label>POSITION</label><input type="text" value="' + escapeHtml(it.posisi) + '" oninput="updateField(' + idx + ',\'posisi\',this.value)"></div>' +
+                '<div class="field"><label>DESCRIPTION</label><textarea oninput="updateField(' + idx + ',\'deskripsi\',this.value)">' + escapeHtml(it.deskripsi) + '</textarea></div>' +
+                '<div class="field" style="margin-bottom:0;"><label>REMARK (klik kolom untuk kalender)</label>' +
                   '<div class="date-row">' +
                     '<input type="text" value="' + escapeHtml(it.date) + '" placeholder="DD-MM-YYYY" oninput="updateField(' + idx + ',\'date\',this.value)">' +
                     '<input type="date" id="datePick' + idx + '" class="date-overlay" title="Klik untuk pilih tanggal" value="' + isoFromDDMMYYYY(it.date) + '" onchange="setDate(' + idx + ',this.value)">' +
@@ -521,10 +521,10 @@
       if (payload.periodeSelesai && payload.periodeMulai && payload.periodeSelesai < payload.periodeMulai) return 'Bulan selesai tidak boleh sebelum bulan mulai.';
       for (var i = 0; i < active.length; i++) {
         if (!active[i].no && !active[i].fotoDataUrl) return 'Foto item #' + (i + 1) + ' belum dipilih.';
-        if (!active[i].judul) return 'JUDUL item #' + (i + 1) + ' wajib.';
-        if (!active[i].posisi) return 'POSISI item #' + (i + 1) + ' wajib.';
-        if (!active[i].deskripsi) return 'DESKRIPSI item #' + (i + 1) + ' wajib.';
-        if (!/^\d{2}-\d{2}-\d{4}$/.test(active[i].date)) return 'DATE item #' + (i + 1) + ' harus DD-MM-YYYY.';
+        if (!active[i].judul) return 'WORKS item #' + (i + 1) + ' wajib.';
+        if (!active[i].posisi) return 'POSITION item #' + (i + 1) + ' wajib.';
+        if (!active[i].deskripsi) return 'DESCRIPTION item #' + (i + 1) + ' wajib.';
+        if (!/^\d{2}-\d{2}-\d{4}$/.test(active[i].date)) return 'REMARK item #' + (i + 1) + ' harus DD-MM-YYYY.';
       }
       return '';
     }
