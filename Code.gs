@@ -237,23 +237,55 @@ function saveReport_(payload) {
 
     var lastItem = sheets.item.getLastRow();
     var existingMap = {};
-    var maxNo = 0;
+    var existingNos = [];
     if (lastItem >= 2) {
       var vals = sheets.item.getRange(2, 1, lastItem - 1, ITEM_HEADERS.length).getValues();
       for (var n = 0; n < vals.length; n++) {
         if (String(vals[n][1] || '').trim() === projectId) {
           var existingNo = Number(vals[n][5]) || 0;
-          if (existingNo > maxNo) maxNo = existingNo;
+          existingNos.push(existingNo);
           existingMap[existingNo] = { row: n + 2, fotoUrl: String(vals[n][10] || '').trim(), fotoFileId: String(vals[n][11] || '').trim() };
         }
+      }
+    }
+
+    // Renumber by form order so inserted items can land in the middle.
+    // Items removed from form but still in sheet are kept and pushed to the end.
+    var nextNo = clean.length + 1;
+    var untouchedTarget = {};
+    for (var u = 0; u < existingNos.length; u++) {
+      var exNo = existingNos[u];
+      var stillInPayload = false;
+      for (var cc = 0; cc < clean.length; cc++) { if ((Number(clean[cc].no) || 0) === exNo) { stillInPayload = true; break; } }
+      if (!stillInPayload) { untouchedTarget[exNo] = nextNo++; }
+    }
+
+    // Move untouched existing rows to the end first to avoid number collisions.
+    for (var exKey in existingMap) {
+      if (!Object.prototype.hasOwnProperty.call(existingMap, exKey)) continue;
+      var exNum = Number(exKey) || 0;
+      var inPayload = false;
+      for (var cp = 0; cp < clean.length; cp++) { if ((Number(clean[cp].no) || 0) === exNum) { inPayload = true; break; } }
+      if (!inPayload && untouchedTarget[exNum] && untouchedTarget[exNum] !== exNum) {
+        sheets.item.getRange(existingMap[exKey].row, 6).setValue(untouchedTarget[exNum]);
+      }
+    }
+
+    // Two-pass renumber for existing payload rows to avoid collisions when inserting in middle.
+    var tempBase = 100000;
+    for (var p1 = 0; p1 < clean.length; p1++) {
+      var srcNo1 = Number(clean[p1].no) || 0;
+      if (srcNo1 && existingMap[srcNo1]) {
+        sheets.item.getRange(existingMap[srcNo1].row, 6).setValue(tempBase + p1 + 1);
       }
     }
 
     var appendRows = [];
     for (var j = 0; j < clean.length; j++) {
       var item = clean[j];
-      var targetNo = item.no;
-      if (!targetNo) { maxNo += 1; targetNo = maxNo; }
+      var targetNo = j + 1;
+      var sourceNo = Number(item.no) || 0;
+      var source = sourceNo ? existingMap[sourceNo] : null;
 
       var finalFotoUrl = '';
       var finalFotoFileId = '';
@@ -262,16 +294,16 @@ function saveReport_(payload) {
         var photoFile = saveDataUrlToDrive_(item.fotoDataUrl, fileName, folder);
         finalFotoUrl = photoFile.url;
         finalFotoFileId = photoFile.id;
-        if (existingMap[targetNo] && existingMap[targetNo].fotoFileId && existingMap[targetNo].fotoFileId !== finalFotoFileId) {
-          try { DriveApp.getFileById(existingMap[targetNo].fotoFileId).setTrashed(true); } catch (e) {}
+        if (source && source.fotoFileId && source.fotoFileId !== finalFotoFileId) {
+          try { DriveApp.getFileById(source.fotoFileId).setTrashed(true); } catch (e) {}
         }
-      } else if (existingMap[targetNo]) {
-        finalFotoUrl = existingMap[targetNo].fotoUrl;
-        finalFotoFileId = existingMap[targetNo].fotoFileId;
+      } else if (source) {
+        finalFotoUrl = source.fotoUrl;
+        finalFotoFileId = source.fotoFileId;
       }
 
-      if (existingMap[targetNo]) {
-        var row = existingMap[targetNo].row;
+      if (source) {
+        var row = source.row;
         sheets.item.getRange(row, 10, 1, 1).setNumberFormat('@');
         sheets.item.getRange(row, 1, 1, ITEM_HEADERS.length).setValues([[
           sheets.item.getRange(row, 1).getValue() || now,

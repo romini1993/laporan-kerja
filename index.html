@@ -534,8 +534,13 @@
           : '<div class="preview empty">Klik untuk pilih foto</div>';
         return '' +
           '<div class="item">' +
-            '<div class="item-head"><span class="badge">No ' + (it.no || (idx + 1)) + (it.no ? ' • tersimpan' : ' • baru') + '</span>' +
-              ((items.length > 1 || it.no) ? '<button type="button" class="btn btn-danger btn-sm" onclick="removeItem(' + idx + ')">' + (it.no ? 'Hapus dari Sheet' : 'Hapus dari form') + '</button>' : '') +
+            '<div class="item-head">' +
+              '<span class="badge">Posisi ' + (idx + 1) + (it.no ? ' • No sheet ' + it.no : ' • baru') + '</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;">' +
+                '<button type="button" class="btn btn-ghost btn-sm" onclick="insertItem(' + idx + ',\'before\')">+ Atas</button>' +
+                '<button type="button" class="btn btn-ghost btn-sm" onclick="insertItem(' + idx + ',\'after\')">+ Bawah</button>' +
+                ((items.length > 1 || it.no) ? '<button type="button" class="btn btn-danger btn-sm" onclick="removeItem(' + idx + ')">' + (it.no ? 'Hapus dari Sheet' : 'Hapus dari form') + '</button>' : '') +
+              '</div>' +
             '</div>' +
             '<div class="item-body">' +
               '<div class="photo-box" onclick="this.querySelector(\'input[type=file]\').click()" title="Klik untuk pilih gambar">' +
@@ -575,6 +580,18 @@
       renderItems();
       var last = document.getElementById('items').lastElementChild;
       if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function insertItem(idx, position) {
+      if (items.length >= MAX_ITEMS) { setStatus('Maksimal ' + MAX_ITEMS + ' item per submit.', 'err'); return; }
+      syncRemarkValues();
+      var insertAt = position === 'before' ? idx : (idx + 1);
+      if (insertAt < 0) insertAt = 0;
+      if (insertAt > items.length) insertAt = items.length;
+      items.splice(insertAt, 0, makeEmptyItem());
+      renderItems();
+      var cards = document.getElementById('items').children;
+      if (cards[insertAt]) cards[insertAt].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function removeItem(idx) {
