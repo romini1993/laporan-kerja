@@ -230,7 +230,6 @@ function saveReport_(payload) {
       if (!posisi) throw new Error('POSITION item #' + (i + 1) + ' wajib diisi.');
       if (!deskripsi) throw new Error('DESCRIPTION item #' + (i + 1) + ' wajib diisi.');
       if (!/^\d{2}-\d{2}-\d{4}$/.test(tanggal)) throw new Error('REMARK item #' + (i + 1) + ' harus DD-MM-YYYY.');
-      if (!no && !foto) throw new Error('Foto item #' + (i + 1) + ' belum dipilih.');
       clean.push({ no: no, judul: judul, posisi: posisi, deskripsi: deskripsi, date: tanggal, fotoDataUrl: foto, fotoUrl: fotoUrl });
     }
     if (!clean.length) throw new Error('Minimal 1 item (foto + WORKS + POSITION + DESCRIPTION + REMARK) harus diisi.');

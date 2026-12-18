@@ -678,7 +678,7 @@
       if (active.length > MAX_ITEMS) return 'Maksimal ' + MAX_ITEMS + ' item per submit.';
       if (payload.periodeSelesai && payload.periodeMulai && payload.periodeSelesai < payload.periodeMulai) return 'Bulan selesai tidak boleh sebelum bulan mulai.';
       for (var i = 0; i < active.length; i++) {
-        if (!active[i].no && !active[i].fotoDataUrl) return 'Foto item #' + (i + 1) + ' belum dipilih.';
+        // Foto opsional: item boleh disimpan dulu tanpa foto.
         if (!active[i].judul) return 'WORKS item #' + (i + 1) + ' wajib.';
         if (!active[i].posisi) return 'POSITION item #' + (i + 1) + ' wajib.';
         if (!active[i].deskripsi) return 'DESCRIPTION item #' + (i + 1) + ' wajib.';
