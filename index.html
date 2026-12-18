@@ -178,7 +178,7 @@
     }
   </style>
 </head>
-<body>
+<body class="dark">
   <div class="wrap">
     <div class="card topbar">
       <div class="brand">
@@ -774,7 +774,7 @@
 
     var savedTheme = '';
     try { savedTheme = localStorage.getItem('laporanTheme') || ''; } catch (e) {}
-    applyTheme(savedTheme === 'dark');
+    applyTheme(savedTheme !== 'light');
     try {
       initPeriodPickers();
       setPeriodValue('periodeMulai', currentMonthISO());
