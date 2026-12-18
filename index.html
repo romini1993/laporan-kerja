@@ -88,6 +88,7 @@
       border-radius: 10px;
       padding: 11px 12px;
       font-size: 15px;
+      font-family: inherit;
       color: var(--text);
       background: var(--input-bg);
     }
@@ -315,13 +316,15 @@
 
     function todayISO() {
       var d = new Date();
-      var tz = d.getTimezoneOffset() * 60000;
-      return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
     }
 
     function formatDDMMYYYY(iso) {
       var parts = String(iso || '').split('-');
-      if (parts.length !== 3) return '';
+      if (parts.length !== 3) return formatDDMMYYYY(todayISO());
       return parts[2] + '-' + parts[1] + '-' + parts[0];
     }
 
@@ -469,11 +472,32 @@
       return { no: 0, fotoDataUrl: '', fotoUrl: '', fotoName: '', judul: '', posisi: '', deskripsi: '', date: formatDDMMYYYY(todayISO()) };
     }
 
+    function syncRemarkValues() {
+      for (var i = 0; i < items.length; i++) {
+        var el = document.getElementById('dateText' + i);
+        if (!el || !items[i]) continue;
+        var v = '';
+        if (el._flatpickr && el._flatpickr.selectedDates && el._flatpickr.selectedDates[0]) {
+          v = el._flatpickr.formatDate(el._flatpickr.selectedDates[0], 'd-m-Y');
+        } else {
+          v = String(el.value || '').trim();
+        }
+        if (v) items[i].date = v;
+      }
+    }
+
     function initRemarkPickers() {
       if (typeof flatpickr === 'undefined') {
         for (var j = 0; j < items.length; j++) {
           var fallback = document.getElementById('dateText' + j);
-          if (fallback) { fallback.removeAttribute('readonly'); fallback.removeAttribute('inputmode'); fallback.addEventListener('input', function() { var idx = Number(this.id.replace('dateText', '')); if (items[idx]) items[idx].date = this.value.trim(); }); }
+          if (fallback) {
+            fallback.removeAttribute('readonly');
+            fallback.removeAttribute('inputmode');
+            fallback.addEventListener('input', function() {
+              var idx = Number(this.id.replace('dateText', ''));
+              if (items[idx]) items[idx].date = this.value.trim();
+            });
+          }
         }
         return;
       }
@@ -481,15 +505,16 @@
         (function(idx) {
           var el = document.getElementById('dateText' + idx);
           if (!el || el._flatpickr) return;
+          if (!items[idx].date) items[idx].date = formatDDMMYYYY(todayISO());
           try {
             flatpickr(el, {
               dateFormat: 'd-m-Y',
               allowInput: false,
               disableMobile: true,
               clickOpens: true,
-              defaultDate: isoFromDDMMYYYY(items[idx].date),
-              onChange: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); },
-              onClose: function(_, dateStr) { if (items[idx]) items[idx].date = dateStr || el.value.trim(); }
+              defaultDate: items[idx].date,
+              onChange: function(_, dateStr) { if (items[idx] && dateStr) items[idx].date = dateStr; },
+              onClose: function(_, dateStr) { if (items[idx] && dateStr) items[idx].date = dateStr; }
             });
           } catch (e) {
             console.warn('remark picker init failed', e);
@@ -545,6 +570,7 @@
 
     function addItem() {
       if (items.length >= MAX_ITEMS) { setStatus('Maksimal ' + MAX_ITEMS + ' item per submit.', 'err'); return; }
+      syncRemarkValues();
       items.push(makeEmptyItem());
       renderItems();
       var last = document.getElementById('items').lastElementChild;
@@ -555,6 +581,7 @@
       var it = items[idx];
       if (!it) return;
       if (!it.no) {
+        syncRemarkValues();
         if (items.length > 1) { items.splice(idx, 1); renderItems(); }
         return;
       }
@@ -567,6 +594,7 @@
       if (!ok) return;
       setStatus('Menghapus item #' + it.no + '...', 'info');
       api('deleteReportItem', { projectId: projectId, no: it.no }).then(function(res) {
+        syncRemarkValues();
         items.splice(idx, 1);
         if (!items.length) items = [makeEmptyItem()];
         renderItems();
@@ -617,6 +645,7 @@
     }
 
     function getPayload() {
+      syncRemarkValues();
       return {
         projectId: document.getElementById('projectSelect').value,
         namaProject: document.getElementById('namaProject').value.trim(),
