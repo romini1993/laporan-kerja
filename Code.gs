@@ -727,7 +727,7 @@ function buildProjectPdfHtml_(report) {
       '.card-fields { flex: 1; min-width: 0; }' +
       '.card-fields table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
       '.card-fields td { padding: 3px 2px; vertical-align: top; font-size: 10px; line-height: 1.35; word-wrap: break-word; border-bottom: 1px solid #f1f5f9; }' +
-      '.card-fields .flabel { width: 76px; font-weight: 700; color: #1f4e79; }' +
+      '.card-fields .flabel { width: 92px; font-weight: 700; color: #1f4e79; white-space: nowrap; }' +
       '.card-fields .fcolon { width: 8px; }' +
       '.card-fields .fvalue { word-break: break-word; white-space: normal; }' +
       '.card-fields .f-short { height: 7mm; }' +
